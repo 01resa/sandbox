@@ -277,12 +277,12 @@ wieder - kein Befehl braucht den Chatverlauf eines anderen. Die Uebergaben:
 | `/sb-address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
 | `/sb-item-status [42]` | alles oben | nichts | - |
 
-`/sb-create-item`, `/sb-replan-item`, `/sb-review-pr` und `/sb-address-review` zeigen vor
-jedem Schreiben auf GitHub einen Entwurf und warten auf Zustimmung.
-`/sb-plan-item` und `/sb-implement-item` arbeiten ohne diesen Zwischenstopp: Der Plan
-ist ein Kommentar, der sich jederzeit nachziehen laesst, und die Umsetzung
-endet in einem Pull Request, der erst geprueft wird. Gemergt wird von keinem
-Befehl.
+`/sb-create-item`, `/sb-replan-item`, `/sb-review-pr` und `/sb-address-review`
+zeigen vor jedem Schreiben auf GitHub einen Entwurf und warten auf Zustimmung.
+`/sb-plan-item` und `/sb-implement-item` arbeiten ohne diesen Zwischenstopp:
+Der Plan ist ein Kommentar, der sich jederzeit nachziehen laesst, und die
+Umsetzung endet in einem Pull Request, der erst geprueft wird. Gemergt wird von
+keinem Befehl.
 
 ### Die Schritte im Einzelnen
 
@@ -328,10 +328,10 @@ PR-Branch und beantwortet jeden Thread. Aufgeloest werden die Threads vom
 Reviewer, nicht vom Befehl; beantwortete Threads blockieren aber nicht mehr.
 Erkannt wird das an der ersten Zeile der Antwort (`**Umgesetzt**`,
 `**Widersprochen**`, `**Zurueckgestellt**`), nicht am Login - laeuft alles ueber
-ein Token, heissen Reviewer und Autor gleich. Lehnt `/sb-review-pr` eine Antwort ab,
-antwortet es mit `**Bleibt offen**`, und der Thread zaehlt wieder als offen.
-Danach wieder `/sb-review-pr 57` - es bewertet auch die Antworten in den Threads -,
-bis die Empfehlung *mergebar* lautet.
+ein Token, heissen Reviewer und Autor gleich. Lehnt `/sb-review-pr` eine Antwort
+ab, antwortet es mit `**Bleibt offen**`, und der Thread zaehlt wieder als offen.
+Danach wieder `/sb-review-pr 57` - es bewertet auch die Antworten in den
+Threads -, bis die Empfehlung *mergebar* lautet.
 
 **7. Mergen** bleibt Handarbeit - im Browser oder mit `gh pr merge`.
 
