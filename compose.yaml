@@ -56,7 +56,7 @@ services:
       GH_HOST: ${GH_HOST:-github.com}
       GITHUB_TOOLSETS: ${GITHUB_TOOLSETS:-context,repos,issues,pull_requests,labels,users,projects}
       GITHUB_READ_ONLY: ${GITHUB_READ_ONLY:-}
-      # Vorgaben fuer /plan-item und /implement-item
+      # Vorgaben fuer /sb-plan-item und /sb-implement-item
       GITHUB_PROJECT_OWNER: ${GITHUB_PROJECT_OWNER:-}
       GITHUB_PROJECT_NUMBER: ${GITHUB_PROJECT_NUMBER:-}
       GITHUB_PROJECT_STATUS_FIELD: ${GITHUB_PROJECT_STATUS_FIELD:-Status}
