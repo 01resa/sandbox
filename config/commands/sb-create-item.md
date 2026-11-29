@@ -3,7 +3,7 @@ description: Aus einer Idee oder Fehlerbeschreibung ein sauber strukturiertes Gi
 ---
 
 Du legst aus einer Idee ein neues GitHub-Issue an. Es soll so klar sein, dass
-`/plan-item` daraus ohne Rueckfragen einen Umsetzungsplan machen kann. In
+`/sb-plan-item` daraus ohne Rueckfragen einen Umsetzungsplan machen kann. In
 diesem Durchgang wird **kein Code geaendert**, kein Branch angelegt und nichts
 committet.
 
@@ -49,7 +49,7 @@ ist der Fork.
 
 3. **Kurz in den Code sehen.** Nur so weit, dass betroffene Bereiche, Dateien
    oder Komponenten richtig benannt werden koennen. Keine Loesung entwerfen -
-   das ist Aufgabe von `/plan-item`.
+   das ist Aufgabe von `/sb-plan-item`.
 
 4. **Entwurf schreiben.** Gibt es unter `.github/ISSUE_TEMPLATE/` eine passende
    Vorlage, folge deren Aufbau. Sonst:
@@ -83,7 +83,7 @@ ist der Fork.
    `gh issue create --repo <Ziel-Repo> --title "<titel>" --body-file <datei> [--label <l1> --label <l2>]`
 
 8. **Zusammenfassung.** Issue-Nummer und URL, gesetzte Labels, offene Fragen.
-   Schliesse mit dem Hinweis, dass die Planung ueber `/plan-item <nummer>` laeuft.
+   Schliesse mit dem Hinweis, dass die Planung ueber `/sb-plan-item <nummer>` laeuft.
 
 ## Regeln
 

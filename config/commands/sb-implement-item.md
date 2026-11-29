@@ -35,7 +35,7 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
 1. **Plan holen.** Lies die Kommentare des Issues und nimm den Kommentar, der
    mit `## Umsetzungsplan` beginnt - ueber die GitHub-Werkzeuge des MCP-Servers
    oder `gh issue view <nr> --repo <Ziel-Repo> --comments`. Gibt es keinen,
-   brich ab und weise darauf hin, dass zuerst `/plan-item <nummer>` laufen
+   brich ab und weise darauf hin, dass zuerst `/sb-plan-item <nummer>` laufen
    sollte.
 
    **Ist der Plan noch aktuell?** Stichtag ist das `updated_at` des
@@ -49,7 +49,7 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
    Gibt es danach Kommentare, deren erste Zeile nicht mit `## Umsetzungsplan`,
    `### Umsetzungsplan aktualisiert` oder `## Review` beginnt, oder wurde die
    Issue-Beschreibung danach geaendert, halte an: nenne die neuen Beitraege und
-   empfiehl `/replan-item <nummer>`. Nur wenn der Nutzer ausdruecklich sagt,
+   empfiehl `/sb-replan-item <nummer>`. Nur wenn der Nutzer ausdruecklich sagt,
    dass sie den Plan nicht beruehren, geht es weiter.
 
 2. **Arbeitsstand pruefen.** Sind uncommittete Aenderungen vorhanden, frage, wie
@@ -85,7 +85,7 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
 
 7. **Zusammenfassung.** Nenne PR-URL, Branch, geaenderte Dateien, Testergebnis
    und alles, was offen bleibt. Schliesse mit dem Hinweis, dass die Pruefung
-   vor dem Merge ueber `/review-pr <PR-Nummer>` laeuft.
+   vor dem Merge ueber `/sb-review-pr <PR-Nummer>` laeuft.
 
 ## Regeln
 

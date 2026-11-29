@@ -75,8 +75,8 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
      sind.
    - `answered_threads`: nicht aufgeloeste Threads, deren **letzter** Kommentar
      mit `**Umgesetzt**`, `**Widersprochen**` oder `**Zurueckgestellt**`
-     beginnt - so antwortet `/address-review`. Sie blockieren nicht; aufloesen
-     muss sie der Reviewer. Antwortet `/review-pr` darauf mit `**Bleibt offen**`,
+     beginnt - so antwortet `/sb-address-review`. Sie blockieren nicht; aufloesen
+     muss sie der Reviewer. Antwortet `/sb-review-pr` darauf mit `**Bleibt offen**`,
      ist der Thread wieder offen.
 
      Erkannt wird das am Marker, nicht am Login: Laeuft alles ueber ein Token,
@@ -89,14 +89,14 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
    |---|---|---|
    | *Mergebar* | PR vorhanden, letztes `## Review` sagt *mergebar*, Review juenger als `last_commit`, CI `SUCCESS` oder `KEINE`, `open_threads` 0, `mergeable` nicht `CONFLICTING` | Merge durch den Nutzer |
    | *Manuelle Pruefung* | wie *Mergebar*, aber das Review sagt *mergebar nach manueller Pruefung* | die Pruefungen aus `### Manuelle Pruefung` im Review von Hand durchfuehren, dann Merge |
-   | *Konflikt* | PR vorhanden, `mergeable` ist `CONFLICTING` | Ziel-Branch in den PR-Branch holen, dann `/review-pr <pr>` |
-   | *Nachbessern* | PR vorhanden und: CI `FAILURE`/`ERROR`, oder `open_threads` > 0, oder das letzte Review sagt *nachbessern* **und** ist juenger als `last_commit` | `/address-review <pr>` |
-   | *Review veraltet* | PR vorhanden, Review aelter als `last_commit` | `/review-pr <pr>` |
-   | *Review offen* | PR vorhanden, kein `## Review` | `/review-pr <pr>` (bei Entwurf: erst fertigstellen) |
-   | *Plan veraltet* | Plan vorhanden und `last_comment` oder `body_edited` nach `plan` | `/replan-item <nr>` |
-   | *Wartet auf Antwort* | Plan vorhanden, unter *Offene Punkte* steht mindestens ein Punkt **ohne** *Vorschlag* | Antworten im Issue abwarten, dann `/replan-item <nr>` |
-   | *Geplant* | Plan vorhanden, sonst nichts | `/implement-item <nr>` |
-   | *Ungeplant* | kein Plan | `/plan-item <nr>` |
+   | *Konflikt* | PR vorhanden, `mergeable` ist `CONFLICTING` | Ziel-Branch in den PR-Branch holen, dann `/sb-review-pr <pr>` |
+   | *Nachbessern* | PR vorhanden und: CI `FAILURE`/`ERROR`, oder `open_threads` > 0, oder das letzte Review sagt *nachbessern* **und** ist juenger als `last_commit` | `/sb-address-review <pr>` |
+   | *Review veraltet* | PR vorhanden, Review aelter als `last_commit` | `/sb-review-pr <pr>` |
+   | *Review offen* | PR vorhanden, kein `## Review` | `/sb-review-pr <pr>` (bei Entwurf: erst fertigstellen) |
+   | *Plan veraltet* | Plan vorhanden und `last_comment` oder `body_edited` nach `plan` | `/sb-replan-item <nr>` |
+   | *Wartet auf Antwort* | Plan vorhanden, unter *Offene Punkte* steht mindestens ein Punkt **ohne** *Vorschlag* | Antworten im Issue abwarten, dann `/sb-replan-item <nr>` |
+   | *Geplant* | Plan vorhanden, sonst nichts | `/sb-implement-item <nr>` |
+   | *Ungeplant* | kein Plan | `/sb-plan-item <nr>` |
 
    CI `PENDING` vermerkst du als "Checks laufen" und nimmst die Phase, die
    ohne CI-Bedingung zutrifft.
@@ -106,7 +106,7 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
    werden, nicht erneut gemacht.
 
    Offene Punkte, die einen *Vorschlag* enthalten, blockieren nicht:
-   `/implement-item` uebernimmt den Vorschlag. Nenne sie in der Detailansicht
+   `/sb-implement-item` uebernimmt den Vorschlag. Nenne sie in der Detailansicht
    trotzdem, damit der Nutzer vorher widersprechen kann.
 
 3. **Ausgeben.**

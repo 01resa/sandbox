@@ -36,7 +36,7 @@ einem Fork zielt `gh` sonst auf das Original.
    Gibt es bereits einen Kommentar, der mit `## Umsetzungsplan` beginnt, wird
    nicht neu geplant:
    - Sind danach weitere Kommentare entstanden oder wurde die Beschreibung
-     geaendert, brich ab und verweise auf `/replan-item <nummer>`.
+     geaendert, brich ab und verweise auf `/sb-replan-item <nummer>`.
    - Sonst melde, dass der Plan aktuell ist, und frage, ob er trotzdem
      vollstaendig neu geschrieben werden soll. Nur bei ausdruecklicher
      Zustimmung weiter.
@@ -63,15 +63,15 @@ einem Fork zielt `gh` sonst auf das Original.
      `- **v1** (JJJJ-MM-TT): erster Plan`
 
 5. **Plan ins Issue schreiben.** Als Kommentar, dessen erste Zeile genau
-   `## Umsetzungsplan` lautet - daran findet `/implement-item` ihn spaeter
+   `## Umsetzungsplan` lautet - daran findet `/sb-implement-item` ihn spaeter
    wieder. Wird ein bestehender Plan auf ausdruecklichen Wunsch neu
    geschrieben (siehe Schritt 1), bearbeite diesen Kommentar, statt einen
    zweiten anzulegen.
 
 6. **Zusammenfassung.** Fuenf bis zehn Zeilen: was geplant ist und was als
    naechstes zu entscheiden waere. Schliesse mit dem Hinweis, dass die
-   Umsetzung ueber `/implement-item <nummer>` laeuft - und dass nach Antworten
-   auf die offenen Punkte `/replan-item <nummer>` den Plan nachzieht.
+   Umsetzung ueber `/sb-implement-item <nummer>` laeuft - und dass nach Antworten
+   auf die offenen Punkte `/sb-replan-item <nummer>` den Plan nachzieht.
 
 ## Regeln
 

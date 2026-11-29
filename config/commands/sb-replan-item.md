@@ -39,7 +39,7 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
    ```
 
    Der Plan ist der Kommentar, dessen erste Zeile genau `## Umsetzungsplan`
-   lautet. Gibt es keinen, brich ab und verweise auf `/plan-item <nummer>`.
+   lautet. Gibt es keinen, brich ab und verweise auf `/sb-plan-item <nummer>`.
    Den vollstaendigen Plantext liest du mit
    `gh api "repos/<Ziel-Repo>/issues/comments/<id>" --jq .body`.
 
@@ -88,7 +88,7 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
    Widersprechen sich Beitraege, oder ist unklar, ob etwas eine verbindliche
    Anforderung ist, stelle **hoechstens drei** gezielte Fragen und warte.
 
-5. **Plan ueberarbeiten.** Gleicher Aufbau wie bei `/plan-item`:
+5. **Plan ueberarbeiten.** Gleicher Aufbau wie bei `/sb-plan-item`:
    *Ziel*, *Betroffene Dateien*, *Schritte*, *Tests*, *Offene Punkte*,
    *Definition of Done* - und am Ende neu oder fortgeschrieben:
 
@@ -112,14 +112,14 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
 
 7. **Plan aktualisieren.** Den **bestehenden** Kommentar bearbeiten, keinen
    zweiten anlegen. Die erste Zeile bleibt genau `## Umsetzungsplan` - daran
-   findet `/implement-item` den Plan wieder.
+   findet `/sb-implement-item` den Plan wieder.
 
    Soll auf ausdruecklichen Wunsch des Nutzers auch die Issue-Beschreibung
    angepasst werden (etwa weil ein Kommentar Ziel oder Abgrenzung aendert),
    geschieht das **vor** dem Bearbeiten des Plans
    (`gh issue edit <nr> --repo <Ziel-Repo> --body-file <datei>`). Andernfalls
-   ist die Beschreibung juenger als der Plan, und `/item-status` und
-   `/implement-item` melden den frischen Plan sofort als veraltet.
+   ist die Beschreibung juenger als der Plan, und `/sb-item-status` und
+   `/sb-implement-item` melden den frischen Plan sofort als veraltet.
 
    ```sh
    gh api -X PATCH "repos/<Ziel-Repo>/issues/comments/<id>" -F body=@<datei>
@@ -135,8 +135,8 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
 
 9. **Zusammenfassung.** Fuenf bis zehn Zeilen: neue Version, was sich geaendert
    hat, verbleibende offene Punkte. Schliesse mit dem passenden naechsten
-   Schritt: `/implement-item <nummer>` - oder, wenn schon ein PR existiert,
-   dort weiterarbeiten und danach `/review-pr <PR>`.
+   Schritt: `/sb-implement-item <nummer>` - oder, wenn schon ein PR existiert,
+   dort weiterarbeiten und danach `/sb-review-pr <PR>`.
 
 ## Regeln
 

@@ -22,13 +22,13 @@ sandbox/
 ├── .gitattributes          haelt LF-Zeilenenden fuer den Container
 ├── config/
 │   ├── commands/           die geteilten Befehle - eine Quelle fuer beide
-│   │   ├── create-item.md      Issue sauber anlegen
-│   │   ├── plan-item.md        Umsetzungsplan als Issue-Kommentar
-│   │   ├── replan-item.md      Plan nach neuen Kommentaren ueberarbeiten
-│   │   ├── implement-item.md   Plan umsetzen, Pull Request anlegen
-│   │   ├── review-pr.md        Pull Request vor dem Merge pruefen
-│   │   ├── address-review.md   Review-Befunde und rote Checks abarbeiten
-│   │   └── item-status.md      Phase und naechster Schritt (nur lesend)
+│   │   ├── sb-create-item.md      Issue sauber anlegen
+│   │   ├── sb-plan-item.md        Umsetzungsplan als Issue-Kommentar
+│   │   ├── sb-replan-item.md      Plan nach neuen Kommentaren ueberarbeiten
+│   │   ├── sb-implement-item.md   Plan umsetzen, Pull Request anlegen
+│   │   ├── sb-review-pr.md        Pull Request vor dem Merge pruefen
+│   │   ├── sb-address-review.md   Review-Befunde und rote Checks abarbeiten
+│   │   └── sb-item-status.md      Phase und naechster Schritt (nur lesend)
 │   ├── skills/             duenne SKILL.md-Huellen auf dieselben Texte
 │   ├── opencode/opencode.json   Konfiguration inkl. GitHub-MCP-Server
 │   └── claude/settings.json Vorlage fuer Claude Code
@@ -198,13 +198,15 @@ Bei Claude Code wird er einmalig registriert:
 
 ## Geteilte Befehle
 
-Die Befehle liegen an einer Stelle: `config/commands/<name>.md`. Von dort
-werden sie dorthin eingehaengt, wo beide Agenten nachsehen:
+Die Befehle liegen an einer Stelle: `config/commands/<name>.md`. Alle eigenen
+Befehle beginnen mit `sb-` - so zeigt `/sb-` in der Autovervollstaendigung
+genau sie und nicht die eingebauten Skills der Agenten. Von dort werden sie
+dorthin eingehaengt, wo beide Agenten nachsehen:
 
-| Agent       | Eingehaengt nach              | Aufruf          |
-|-------------|-------------------------------|-----------------|
-| opencode    | `~/.config/opencode/commands` | `/plan-item 42` |
-| Claude Code | `~/.claude/commands`          | `/plan-item 42` |
+| Agent       | Eingehaengt nach              | Aufruf             |
+|-------------|-------------------------------|--------------------|
+| opencode    | `~/.config/opencode/commands` | `/sb-plan-item 42` |
+| Claude Code | `~/.claude/commands`          | `/sb-plan-item 42` |
 
 Eine neue Datei in `config/commands/` steht damit sofort in beiden bereit - kein
 Kopieren, kein Rebuild, nur die jeweilige CLI neu starten. Die Verzeichnisse
@@ -215,12 +217,15 @@ Zusaetzlich liegt zu jedem Befehl eine Huelle unter
 auch opencode (Claude-kompatibel). Sie enthaelt keinen zweiten Text, sondern
 verweist auf dieselbe Datei unter `/opt/agent-commands/`. Dadurch koennen die
 Agenten den Befehl auch von sich aus heranziehen, wenn die Aufgabe passt, statt
-nur auf das getippte `/plan-item` zu reagieren.
+nur auf das getippte `/sb-plan-item` zu reagieren.
 
 ### Was beim Schreiben eigener Befehle zu beachten ist
 
 Damit eine Datei in beiden funktioniert:
 
+* **Name** mit `sb-` beginnen: `config/commands/sb-<name>.md` plus Huelle
+  `config/skills/sb-<name>/SKILL.md`, deren `name:` gleich lautet. Fehlt die
+  Huelle, meldet `./sandbox.sh doctor` sie.
 * **Frontmatter** nur mit `description`. `agent:` kennt nur opencode,
   `allowed-tools:` und `argument-hint:` nur Claude Code.
 * **Argumente** mit `$ARGUMENTS`, `$1`, `$2` - das koennen beide.
@@ -248,18 +253,18 @@ opencode        # oder: claude
 ### Der Ablauf im Ueberblick
 
 ```
-            +------------- /item-status  (jederzeit, nur lesend) ---------------+
-            v                                                                    |
- Idee --> /create-item --> /plan-item --> neue Kommentare? --ja--> /replan-item  |
-                                |              | nein                   |        |
-                                +--------------+--> /implement-item <---+        |
-                                                          | PR offen             |
-                                                          v                      |
-                                       +------> /review-pr --- mergebar ---> Merge (von Hand)
-                                       |             |
-                                       |        nachbessern
-                                       |             v
-                                       +---- /address-review
+               +------------- /sb-item-status  (jederzeit, nur lesend) ------------------+
+               v                                                                          |
+ Idee --> /sb-create-item --> /sb-plan-item --> neue Kommentare? --ja--> /sb-replan-item  |
+                                   |              | nein                       |          |
+                                   +--------------+--> /sb-implement-item <----+          |
+                                                             | PR offen                   |
+                                                             v                            |
+                                          +------> /sb-review-pr --- mergebar -------> Merge (von Hand)
+                                          |             |
+                                          |        nachbessern
+                                          |             v
+                                          +---- /sb-address-review
 ```
 
 Jeder Schritt legt sein Ergebnis in GitHub ab und der naechste findet es dort
@@ -267,47 +272,47 @@ wieder - kein Befehl braucht den Chatverlauf eines anderen. Die Uebergaben:
 
 | Befehl | liest | schreibt | Marker |
 |---|---|---|---|
-| `/create-item "Idee"` | Vorlagen, Labels, vorhandene Issues | neues Issue mit *Akzeptanzkriterien* | - |
-| `/plan-item 42` | Issue, Code | Plan-Kommentar, *Definition of Done* aus den Akzeptanzkriterien | `## Umsetzungsplan` |
-| `/replan-item 42` | alles nach dem Stand des Plans | denselben Plan-Kommentar (neue Version) + kurzen Hinweis | `## Umsetzungsplan`, `### Umsetzungsplan aktualisiert` |
-| `/implement-item 42` | Plan | Branch `feature/42-<slug>`, Commits `Refs #42`, PR `Closes #42` | - |
-| `/review-pr 57` | PR, Issue, Plan, CI, Antworten in Threads | Review mit Inline-Kommentaren und Empfehlung; abgelehnte Antworten | `## Review`, `**Bleibt offen**` |
-| `/address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
-| `/item-status [42]` | alles oben | nichts | - |
+| `/sb-create-item "Idee"` | Vorlagen, Labels, vorhandene Issues | neues Issue mit *Akzeptanzkriterien* | - |
+| `/sb-plan-item 42` | Issue, Code | Plan-Kommentar, *Definition of Done* aus den Akzeptanzkriterien | `## Umsetzungsplan` |
+| `/sb-replan-item 42` | alles nach dem Stand des Plans | denselben Plan-Kommentar (neue Version) + kurzen Hinweis | `## Umsetzungsplan`, `### Umsetzungsplan aktualisiert` |
+| `/sb-implement-item 42` | Plan | Branch `feature/42-<slug>`, Commits `Refs #42`, PR `Closes #42` | - |
+| `/sb-review-pr 57` | PR, Issue, Plan, CI, Antworten in Threads | Review mit Inline-Kommentaren und Empfehlung; abgelehnte Antworten | `## Review`, `**Bleibt offen**` |
+| `/sb-address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
+| `/sb-item-status [42]` | alles oben | nichts | - |
 
-`/create-item`, `/replan-item`, `/review-pr` und `/address-review` zeigen vor
-jedem Schreiben auf GitHub einen Entwurf und warten auf Zustimmung.
-`/plan-item` und `/implement-item` arbeiten ohne diesen Zwischenstopp: Der Plan
-ist ein Kommentar, der sich jederzeit nachziehen laesst, und die Umsetzung
-endet in einem Pull Request, der erst geprueft wird. Gemergt wird von keinem
-Befehl.
+`/sb-create-item`, `/sb-replan-item`, `/sb-review-pr` und `/sb-address-review`
+zeigen vor jedem Schreiben auf GitHub einen Entwurf und warten auf Zustimmung.
+`/sb-plan-item` und `/sb-implement-item` arbeiten ohne diesen Zwischenstopp:
+Der Plan ist ein Kommentar, der sich jederzeit nachziehen laesst, und die
+Umsetzung endet in einem Pull Request, der erst geprueft wird. Gemergt wird von
+keinem Befehl.
 
 ### Die Schritte im Einzelnen
 
-**1. Anlegen.** `/create-item "Rechnungsliste als CSV exportieren"` bestimmt
+**1. Anlegen.** `/sb-create-item "Rechnungsliste als CSV exportieren"` bestimmt
 die Art (Bug, Feature, Wartung), sucht nach Duplikaten, stellt hoechstens drei
 Rueckfragen und legt nach Freigabe ein Issue mit *Problem / Kontext*, *Ziel*,
 pruefbaren *Akzeptanzkriterien* und *Nicht Teil dieses Issues* an. Bei Bugs
 kommen *Reproduktion*, *Erwartet / Tatsaechlich* und *Umgebung* dazu. Gibt es
 Issue-Vorlagen im Repository, werden sie verwendet.
 
-**2. Planen.** `/plan-item 42` liest Issue und Code und schreibt einen
+**2. Planen.** `/sb-plan-item 42` liest Issue und Code und schreibt einen
 Kommentar, dessen erste Zeile `## Umsetzungsplan` lautet. Code aendert er
 nicht. Die *Definition of Done* uebernimmt die Akzeptanzkriterien.
 
 **3. Nachplanen.** Kommen danach Antworten auf offene Punkte, neue Wuensche oder
-eine geaenderte Beschreibung dazu, zieht `/replan-item 42` den Plan nach: Er
+eine geaenderte Beschreibung dazu, zieht `/sb-replan-item 42` den Plan nach: Er
 ordnet jeden neuen Beitrag ein, bearbeitet den bestehenden Plan-Kommentar,
 fuehrt eine *Aenderungshistorie* (v1, v2, ...) und postet einen kurzen Hinweis,
 weil das Bearbeiten eines Kommentars niemanden benachrichtigt. Gibt es schon
 einen Branch oder PR, bleiben erledigte Schritte stehen und Neues kommt dazu.
 
-**4. Umsetzen.** `/implement-item 42` prueft zuerst, ob der Plan noch aktuell
-ist, und verweist sonst auf `/replan-item`. Dann legt er `feature/42-<slug>`
+**4. Umsetzen.** `/sb-implement-item 42` prueft zuerst, ob der Plan noch aktuell
+ist, und verweist sonst auf `/sb-replan-item`. Dann legt er `feature/42-<slug>`
 an, arbeitet die Schritte ab, laesst Tests und Linter laufen, committet mit
 `Refs #42` und oeffnet einen Pull Request mit `Closes #42`.
 
-**5. Pruefen.** `/review-pr 57` prueft den PR in einem eigenen Worktree unter
+**5. Pruefen.** `/sb-review-pr 57` prueft den PR in einem eigenen Worktree unter
 `/tmp` - der eigene Arbeitsstand bleibt unberuehrt - gegen Akzeptanzkriterien
 und Plan, auf Korrektheit, Tests und Sicherheit. Das Ergebnis ist ein Review,
 das mit `## Review` beginnt, eine Abdeckungstabelle, Befunde als *Blocker*,
@@ -319,24 +324,24 @@ Das Review wird immer als Kommentar eingestellt: Laeuft alles ueber dasselbe
 Token, ist man meist selbst Autor des PRs, und GitHub erlaubt bei eigenen PRs
 weder *Approve* noch *Request changes*.
 
-**6. Nachbessern.** `/address-review 57` sammelt die Befunde des letzten
+**6. Nachbessern.** `/sb-address-review 57` sammelt die Befunde des letzten
 Reviews, offene Threads und rote CI-Checks, schlaegt je Punkt *umsetzen*,
 *widersprechen* oder *zurueckstellen* vor, committet die Korrekturen auf den
 PR-Branch und beantwortet jeden Thread. Aufgeloest werden die Threads vom
 Reviewer, nicht vom Befehl; beantwortete Threads blockieren aber nicht mehr.
 Erkannt wird das an der ersten Zeile der Antwort (`**Umgesetzt**`,
 `**Widersprochen**`, `**Zurueckgestellt**`), nicht am Login - laeuft alles ueber
-ein Token, heissen Reviewer und Autor gleich. Lehnt `/review-pr` eine Antwort ab,
-antwortet es mit `**Bleibt offen**`, und der Thread zaehlt wieder als offen.
-Danach wieder `/review-pr 57` - es bewertet auch die Antworten in den Threads -,
-bis die Empfehlung *mergebar* lautet.
+ein Token, heissen Reviewer und Autor gleich. Lehnt `/sb-review-pr` eine Antwort
+ab, antwortet es mit `**Bleibt offen**`, und der Thread zaehlt wieder als offen.
+Danach wieder `/sb-review-pr 57` - es bewertet auch die Antworten in den
+Threads -, bis die Empfehlung *mergebar* lautet.
 
 **7. Mergen** bleibt Handarbeit - im Browser oder mit `gh pr merge`.
 
-**Jederzeit:** `/item-status` zeigt alle offenen Issues mit Phase
+**Jederzeit:** `/sb-item-status` zeigt alle offenen Issues mit Phase
 (*Ungeplant*, *Geplant*, *Plan veraltet*, *Wartet auf Antwort*, *Review offen*,
 *Review veraltet*, *Nachbessern*, *Konflikt*, *Manuelle Pruefung*, *Mergebar*)
-und dem naechsten Befehl; `/item-status 42` zeigt ein Issue im Detail.
+und dem naechsten Befehl; `/sb-item-status 42` zeigt ein Issue im Detail.
 
 Alle Befehle liegen als Textdateien in `config/commands/` und gelten fuer beide
 Agenten gleichermassen - siehe [Geteilte Befehle](#geteilte-befehle).
@@ -351,7 +356,7 @@ fragen in einem Fork einmal nach, wohin Issues und Pull Requests gehen sollen.
 
 Bei Forks sind Issues auf GitHub zunaechst abgeschaltet. Wer im Fork mit Issues
 arbeiten will, schaltet sie unter *Settings -> General -> Features -> Issues*
-ein; `/item-status` weist darauf hin.
+ein; `/sb-item-status` weist darauf hin.
 
 ### Project-Boards
 
