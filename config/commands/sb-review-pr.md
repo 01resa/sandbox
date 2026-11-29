@@ -67,13 +67,13 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 
      Beginnt der letzte Kommentar eines Threads mit `**Umgesetzt**`,
      `**Widersprochen**` oder `**Zurueckgestellt**`, ist er beantwortet
-     (so antwortet `/address-review`). Bewerte die Antwort:
+     (so antwortet `/sb-address-review`). Bewerte die Antwort:
      - **tragfaehig** - Befund behoben bzw. Begruendung ueberzeugt: sage das im
        Review ausdruecklich und empfiehl dem Nutzer, den Thread aufzuloesen.
      - **nicht tragfaehig** - der Befund bleibt bestehen; beim Einstellen des
        Reviews (Schritt 7) antwortest du im Thread mit einer Zeile, die mit
        `**Bleibt offen**` beginnt, und der Begruendung. Erst damit gilt der
-       Thread fuer `/item-status` und `/address-review` wieder als offen.
+       Thread fuer `/sb-item-status` und `/sb-address-review` wieder als offen.
 
    Gibt es kein verknuepftes Issue oder keinen Plan, pruefe trotzdem und halte
    im Review fest, dass der Massstab fehlt.
@@ -125,7 +125,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Inline-Kommentare. Poste erst, wenn der Nutzer zustimmt.
 
    Der Review-Text beginnt mit genau dieser ersten Zeile, daran finden
-   `/address-review` und `/item-status` ihn wieder:
+   `/sb-address-review` und `/sb-item-status` ihn wieder:
 
    ```
    ## Review
@@ -187,7 +187,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    ```
 
 8. **Zusammenfassung.** Empfehlung, Anzahl Befunde je Stufe, Review-URL.
-   Naechster Schritt: bei *nachbessern* `/address-review <pr>`; bei
+   Naechster Schritt: bei *nachbessern* `/sb-address-review <pr>`; bei
    *mergebar nach manueller Pruefung* die genannten Pruefungen, dann der Merge
    durch den Nutzer; bei *mergebar* der Merge durch den Nutzer. Zum Aufloesen
    empfohlene Threads nennst du mit Link.

@@ -72,7 +72,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Meldet `gh pr checks` "no checks reported", ist keine CI eingerichtet - das
    ist kein offener Punkt.
 
-   Gibt es nichts Offenes, melde das und verweise auf `/review-pr <pr>` fuer
+   Gibt es nichts Offenes, melde das und verweise auf `/sb-review-pr <pr>` fuer
    eine erneute Pruefung.
 
 2. **Einordnen und Freigabe einholen.** Zeige eine Liste aller Punkte mit
@@ -109,8 +109,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    `git push`.
 
 8. **Threads beantworten.** Zu jedem bearbeiteten Thread eine Antwort. Sie
-   beginnt mit **genau einem** dieser Marker - daran erkennen `/item-status`
-   und `/review-pr` den Thread als beantwortet:
+   beginnt mit **genau einem** dieser Marker - daran erkennen `/sb-item-status`
+   und `/sb-review-pr` den Thread als beantwortet:
    - `**Umgesetzt**` - mit Commit-Link
    - `**Widersprochen**` - mit Begruendung
    - `**Zurueckgestellt**` - mit Begruendung und, wo passend, dem Vorschlag
@@ -132,7 +132,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 
 10. **Zusammenfassung.** Umgesetzte, widersprochene und zurueckgestellte Punkte,
     neue Commits, Testergebnis, Stand der Checks. Naechster Schritt:
-    `/review-pr <pr>` fuer eine erneute Pruefung.
+    `/sb-review-pr <pr>` fuer eine erneute Pruefung.
 
 ## Regeln
 
