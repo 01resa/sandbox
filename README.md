@@ -223,6 +223,9 @@ nur auf das getippte `/sb-plan-item` zu reagieren.
 
 Damit eine Datei in beiden funktioniert:
 
+* **Name** mit `sb-` beginnen: `config/commands/sb-<name>.md` plus Huelle
+  `config/skills/sb-<name>/SKILL.md`, deren `name:` gleich lautet. Fehlt die
+  Huelle, meldet `./sandbox.sh doctor` sie.
 * **Frontmatter** nur mit `description`. `agent:` kennt nur opencode,
   `allowed-tools:` und `argument-hint:` nur Claude Code.
 * **Argumente** mit `$ARGUMENTS`, `$1`, `$2` - das koennen beide.
