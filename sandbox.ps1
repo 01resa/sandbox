@@ -324,6 +324,7 @@ Alternativ den Schluessel in die .env eintragen:
         for f in /opt/agent-commands/*.md; do
           [ -e "$f" ] || continue
           n="$(basename "$f" .md)"
+          case "$n" in _*) continue;; esac
           [ -f "$HOME/.claude/skills/$n/SKILL.md" ] || missing="$missing $n"
         done
         if [ -z "$missing" ]; then
