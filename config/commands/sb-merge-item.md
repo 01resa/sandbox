@@ -97,6 +97,12 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Beantwortete, aber nicht aufgeloeste Threads blockieren nicht; nenne ihre
    Anzahl in der Vorschau.
 
+   **Arbeitsstand.** Ist der PR-Branch lokal ausgecheckt, wechselt
+   `gh pr merge --delete-branch` in Schritt 4 selbst auf den Ziel-Branch.
+   Zeigt `git status` aus Schritt 0 uncommittete Aenderungen, frage deshalb
+   **jetzt**, wie damit verfahren werden soll (committen, `git stash`,
+   abbrechen) - nicht erst beim Aufraeumen.
+
 3. **Vorschau und Bestaetigung.** Zeige, was geschehen wird, und warte auf
    ein ausdrueckliches Ja. Ohne Ja: Abbruch ohne Aenderung.
 
@@ -106,7 +112,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Issue:      #<nr> wird geschlossen
    Board:      Status -> <GITHUB_STATUS_DONE> | nicht konfiguriert
    Branch:     <headRefName> wird remote und lokal geloescht
-   Lokal:      <Ziel-Branch> wird aktualisiert
+   Lokal:      <Ziel-Branch> wird aktualisiert; Arbeitsstand sauber | <Entscheidung aus Schritt 2>
    Hinweise:   <beantwortete Threads, manuelle Pruefung bestaetigt, ...>
    ```
 
@@ -121,8 +127,9 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Pruefung dazugekommen ist. Scheitert der Merge, brich ab und nenne die
    Meldung - nichts erneut versuchen, nichts erzwingen.
 
-   `--delete-branch` loescht den Remote-Branch und, falls vorhanden und nicht
-   ausgecheckt, auch den lokalen.
+   `--delete-branch` loescht den Remote-Branch und den lokalen. Ist der
+   PR-Branch gerade ausgecheckt, wechselt `gh` vorher auf den Ziel-Branch -
+   deshalb die Pruefung des Arbeitsstands in Schritt 2.
 
 5. **Issue schliessen.** `Closes #<nr>` im PR-Text schliesst das Issue in der
    Regel schon beim Merge. Pruefe den Zustand und schliesse nur, wenn es noch
@@ -137,9 +144,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    `GITHUB_STATUS_DONE`. Ohne Board-Konfiguration oder bei einem Board-Fehler
    kein Abbruch, nur ein Vermerk in der Zusammenfassung.
 
-7. **Lokal aufraeumen.** Hat `git status` uncommittete Aenderungen gezeigt,
-   frage zuerst, wie damit verfahren werden soll - nicht einfach wechseln.
-   Sonst:
+7. **Lokal aufraeumen.** Der Arbeitsstand ist seit Schritt 2 geklaert. Hat
+   `gh` schon auf den Ziel-Branch gewechselt, entfaellt `git switch`:
 
    ```sh
    git switch <Ziel-Branch>
