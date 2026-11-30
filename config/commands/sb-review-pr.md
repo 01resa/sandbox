@@ -193,8 +193,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 
 8. **Zusammenfassung.** Empfehlung, Anzahl Befunde je Stufe, Review-URL.
    Naechster Schritt: bei *nachbessern* `/sb-address-review <pr>`; bei
-   *mergebar nach manueller Pruefung* die genannten Pruefungen, dann der Merge
-   durch den Nutzer; bei *mergebar* der Merge durch den Nutzer. Zum Aufloesen
+   *mergebar nach manueller Pruefung* die genannten Pruefungen, dann
+   `/sb-merge-item <nr>`; bei *mergebar* `/sb-merge-item <nr>`. Zum Aufloesen
    empfohlene Threads nennst du mit Link.
 
 ## Regeln
