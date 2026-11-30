@@ -127,6 +127,6 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
   oder sonstige Aenderungen.
 - Nur das berichten, was die Daten hergeben. Ist eine Phase nicht eindeutig,
   nenne beide Moeglichkeiten und den Grund.
-- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
-  bevor du den ersten schreibst.
+- `/opt/agent-commands/_style.md` gilt hier nicht - dieser Befehl schreibt
+  nichts auf GitHub.
 - Antworte auf Deutsch.
