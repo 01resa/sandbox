@@ -316,9 +316,9 @@ Alternativ den Schluessel in die .env eintragen:
         echo "  node:              $(node --version 2>/dev/null || echo nicht-installiert)"
         echo "  python:            $(python --version 2>/dev/null || echo nicht-installiert)"
         echo "  /work:             $(ls -1 /work 2>/dev/null | wc -l | tr -d " ") Eintraege"
-        echo "  Befehle (Quelle):  $(ls -1 /opt/agent-commands/*.md 2>/dev/null | wc -l | tr -d " ")"
-        echo "    -> opencode:     $(ls -1 $HOME/.config/opencode/commands/*.md 2>/dev/null | wc -l | tr -d " ")"
-        echo "    -> claude:       $(ls -1 $HOME/.claude/commands/*.md 2>/dev/null | wc -l | tr -d " ")"
+        echo "  Befehle (Quelle):  $(ls -1 /opt/agent-commands/[!_]*.md 2>/dev/null | wc -l | tr -d " ")"
+        echo "    -> opencode:     $(ls -1 $HOME/.config/opencode/commands/[!_]*.md 2>/dev/null | wc -l | tr -d " ")"
+        echo "    -> claude:       $(ls -1 $HOME/.claude/commands/[!_]*.md 2>/dev/null | wc -l | tr -d " ")"
         echo "  Skills:            $(ls -1d $HOME/.claude/skills/*/ 2>/dev/null | wc -l | tr -d " ")"
         missing=""
         for f in /opt/agent-commands/*.md; do
