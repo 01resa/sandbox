@@ -87,8 +87,8 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
 
    | Phase | Bedingung | Naechster Befehl |
    |---|---|---|
-   | *Mergebar* | PR vorhanden, letztes `## Review` sagt *mergebar*, Review juenger als `last_commit`, CI `SUCCESS` oder `KEINE`, `open_threads` 0, `mergeable` nicht `CONFLICTING` | Merge durch den Nutzer |
-   | *Manuelle Pruefung* | wie *Mergebar*, aber das Review sagt *mergebar nach manueller Pruefung* | die Pruefungen aus `### Manuelle Pruefung` im Review von Hand durchfuehren, dann Merge |
+   | *Mergebar* | PR vorhanden, letztes `## Review` sagt *mergebar*, Review juenger als `last_commit`, CI `SUCCESS` oder `KEINE`, `open_threads` 0, `mergeable` nicht `CONFLICTING` | `/sb-merge-item <nr>` |
+   | *Manuelle Pruefung* | wie *Mergebar*, aber das Review sagt *mergebar nach manueller Pruefung* | die Pruefungen aus `### Manuelle Pruefung` im Review von Hand durchfuehren, dann `/sb-merge-item <nr>` |
    | *Konflikt* | PR vorhanden, `mergeable` ist `CONFLICTING` | Ziel-Branch in den PR-Branch holen, dann `/sb-review-pr <pr>` |
    | *Nachbessern* | PR vorhanden und: CI `FAILURE`/`ERROR`, oder `open_threads` > 0, oder das letzte Review sagt *nachbessern* **und** ist juenger als `last_commit` | `/sb-address-review <pr>` |
    | *Review veraltet* | PR vorhanden, Review aelter als `last_commit` | `/sb-review-pr <pr>` |
