@@ -131,7 +131,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Threads loest du **nicht** selbst auf - das bleibt beim Reviewer.
 
 9. **PR-Text ergaenzen.** Entstehen dabei bewusste Abweichungen vom Plan,
-   ergaenze sie im PR-Text unter den Abweichungen
+   ergaenze sie im PR-Text unter `### Entscheidungen und Abweichungen` - fehlt
+   der Abschnitt, lege ihn vor `Closes #<nr>` an
    (`gh pr edit <pr> --repo <Ziel-Repo> --body-file <datei>`). Den Rest des
    Textes, insbesondere `Closes #<nr>`, laesst du unveraendert.
 
