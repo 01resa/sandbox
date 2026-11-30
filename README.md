@@ -28,7 +28,8 @@ sandbox/
 │   │   ├── sb-implement-item.md   Plan umsetzen, Pull Request anlegen
 │   │   ├── sb-review-pr.md        Pull Request vor dem Merge pruefen
 │   │   ├── sb-address-review.md   Review-Befunde und rote Checks abarbeiten
-│   │   └── sb-item-status.md      Phase und naechster Schritt (nur lesend)
+│   │   ├── sb-item-status.md      Phase und naechster Schritt (nur lesend)
+│   │   └── _style.md              Stilregel fuer GitHub-Texte (kein Befehl)
 │   ├── skills/             duenne SKILL.md-Huellen auf dieselben Texte
 │   ├── opencode/opencode.json   Konfiguration inkl. GitHub-MCP-Server
 │   └── claude/settings.json Vorlage fuer Claude Code
@@ -226,6 +227,10 @@ Damit eine Datei in beiden funktioniert:
 * **Name** mit `sb-` beginnen: `config/commands/sb-<name>.md` plus Huelle
   `config/skills/sb-<name>/SKILL.md`, deren `name:` gleich lautet. Fehlt die
   Huelle, meldet `./sandbox.sh doctor` sie.
+* **Texte fuer GitHub** (Issue, Plan, PR, Review, Thread-Antwort): unter
+  *Regeln* auf `/opt/agent-commands/_style.md` verweisen. Dateien mit `_` am
+  Anfang sind keine Befehle, bekommen keine Huelle und werden von `doctor`
+  uebersprungen.
 * **Frontmatter** nur mit `description`. `agent:` kennt nur opencode,
   `allowed-tools:` und `argument-hint:` nur Claude Code.
 * **Argumente** mit `$ARGUMENTS`, `$1`, `$2` - das koennen beide.

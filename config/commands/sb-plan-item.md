@@ -49,18 +49,29 @@ einem Fork zielt `gh` sonst auf das Original.
 3. **Rueckfragen.** Sind die Anforderungen widerspruechlich oder lueckenhaft,
    stelle hoechstens drei gezielte Fragen und warte auf Antwort.
 
-4. **Plan formulieren** mit genau diesen Abschnitten:
+4. **Plan formulieren.** Direkt nach der Marker-Zeile eine Kurzfassung in
+   1-3 Saetzen, dann genau diese Abschnitte:
    - *Ziel* - ein bis drei Saetze
-   - *Betroffene Dateien* - mit kurzer Begruendung je Datei
+   - *Betroffene Dateien* - Pfad (mit Zeile, wo sinnvoll) und ein Halbsatz
    - *Schritte* - nummeriert, jeder einzeln umsetzbar und ueberpruefbar
    - *Tests* - welche, wie ausgefuehrt, was neu dazukommt
-   - *Offene Punkte*
+   - *Offene Punkte* - je Punkt die Frage und, wo moeglich, ein *Vorschlag*
    - *Definition of Done* - uebernimmt die `### Akzeptanzkriterien` des Issues
      als Checkliste und ergaenzt Tests, Doku und Build; fehlen
      Akzeptanzkriterien, leite sie aus dem Issue ab und nenne das unter
      *Offene Punkte*
-   - *Aenderungshistorie* - beim ersten Plan genau eine Zeile:
-     `- **v1** (JJJJ-MM-TT): erster Plan`
+   - *Aenderungshistorie* - eingeklappt, beim ersten Plan genau eine Zeile:
+
+     ```
+     <details><summary>Aenderungshistorie</summary>
+
+     - **v1** (JJJJ-MM-TT): erster Plan
+     </details>
+     ```
+
+   Hoechstens ca. 30 Zeilen ausserhalb eingeklappter Bloecke. Herleitungen und
+   verworfene Alternativen, falls ueberhaupt noetig, kommen eingeklappt ans
+   Ende.
 
 5. **Plan ins Issue schreiben.** Als Kommentar, dessen erste Zeile genau
    `## Umsetzungsplan` lautet - daran findet `/sb-implement-item` ihn spaeter
@@ -79,4 +90,6 @@ einem Fork zielt `gh` sonst auf das Original.
 - Was du nicht sicher weisst, gehoert unter *Offene Punkte* - nicht in die
   Schritte.
 - Schreibe den Plan so, dass ihn jemand ohne diesen Chatverlauf abarbeiten kann.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.

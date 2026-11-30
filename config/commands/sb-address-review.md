@@ -116,17 +116,23 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    - `**Zurueckgestellt**` - mit Begruendung und, wo passend, dem Vorschlag
      fuer ein eigenes Issue
 
+   Nach dem Marker 1-2 Saetze und der Commit-Link, mehr nicht, z. B.
+   `**Umgesetzt** - Leere Eingabe wird jetzt abgefangen. <Commit-Link>`.
+   Laengere Begruendungen gehoeren eingeklappt darunter.
+
    ```sh
    gh api -X POST "repos/<Ziel-Repo>/pulls/<pr>/comments/<databaseId>/replies" -f body="..."
    ```
 
    Befunde aus dem `## Review`-Text ohne eigenen Thread beantwortest du
-   gesammelt in **einem** PR-Kommentar mit derselben Gliederung.
+   gesammelt in **einem** PR-Kommentar: ein Stichpunkt je Befund, beginnend
+   mit dem Marker, sonst wie oben.
 
    Threads loest du **nicht** selbst auf - das bleibt beim Reviewer.
 
 9. **PR-Text ergaenzen.** Entstehen dabei bewusste Abweichungen vom Plan,
-   ergaenze sie im PR-Text unter den Abweichungen
+   ergaenze sie im PR-Text unter `### Entscheidungen und Abweichungen` - fehlt
+   der Abschnitt, lege ihn vor `Closes #<nr>` an
    (`gh pr edit <pr> --repo <Ziel-Repo> --body-file <datei>`). Den Rest des
    Textes, insbesondere `Closes #<nr>`, laesst du unveraendert.
 
@@ -145,4 +151,6 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 - Keine Zugangsdaten in Commits; `.env`-Dateien werden weder veraendert noch
   eingecheckt.
 - Bleibt ein Befund unklar, frage nach, statt eine Annahme zu implementieren.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.

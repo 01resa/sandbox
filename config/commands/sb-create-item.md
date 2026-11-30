@@ -56,6 +56,7 @@ ist der Fork.
 
    - **Titel** - kurz und konkret, beschreibt das Ergebnis, nicht die Taetigkeit
      (gut: "CSV-Export fuer Rechnungsliste", schlecht: "Export bauen").
+   - **Kurzfassung** - 1-3 Saetze ohne Ueberschrift, vor allen Abschnitten.
    - `### Problem / Kontext` - was fehlt oder stoert, fuer wen, warum es wichtig ist.
    - `### Ziel` - ein bis drei Saetze: wie es nach der Umsetzung aussieht.
    - `### Akzeptanzkriterien` - Checkliste `- [ ] ...`. Jedes Kriterium ist
@@ -71,6 +72,8 @@ ist der Fork.
 
    Fuer einen Bug gilt als Akzeptanzkriterium immer auch: ein Test, der den
    Fehler nachstellt, schlaegt vor der Korrektur fehl und danach nicht mehr.
+
+   Abschnitte in Stichpunkten; Logs und Fehlerausgaben eingeklappt.
 
 5. **Labels waehlen.** Nur Labels, die in Schritt 0 aufgelistet wurden. Lege
    keine neuen an. Passt keins, setze keins.
@@ -93,4 +96,6 @@ ist der Fork.
   laesst, kommt als offene Frage unter `### Hinweise`, nicht als Anforderung
   in die Akzeptanzkriterien.
 - Keine Zugangsdaten, Tokens oder Inhalte aus `.env`-Dateien in das Issue.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.

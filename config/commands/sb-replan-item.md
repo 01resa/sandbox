@@ -88,15 +88,22 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
    Widersprechen sich Beitraege, oder ist unklar, ob etwas eine verbindliche
    Anforderung ist, stelle **hoechstens drei** gezielte Fragen und warte.
 
-5. **Plan ueberarbeiten.** Gleicher Aufbau wie bei `/sb-plan-item`:
-   *Ziel*, *Betroffene Dateien*, *Schritte*, *Tests*, *Offene Punkte*,
-   *Definition of Done* - und am Ende neu oder fortgeschrieben:
+5. **Plan ueberarbeiten.** Gleicher Aufbau wie bei `/sb-plan-item`: nach der
+   Marker-Zeile eine Kurzfassung in 1-3 Saetzen, dann *Ziel*, *Betroffene
+   Dateien*, *Schritte*, *Tests*, *Offene Punkte*, *Definition of Done* -
+   hoechstens ca. 30 Zeilen ausserhalb eingeklappter Bloecke. Am Ende,
+   eingeklappt, neu oder fortgeschrieben:
 
    ```
-   ### Aenderungshistorie
+   <details><summary>Aenderungshistorie</summary>
+
    - **v2** (JJJJ-MM-TT): <was sich geaendert hat> - ausgeloest durch <Kommentar-Link>, <Kommentar-Link>
    - **v1** (JJJJ-MM-TT): erster Plan
+   </details>
    ```
+
+   Eine Historie unter `### Aenderungshistorie` aus aelteren Plaenen
+   uebernimmst du in diese Form.
 
    Die Version zaehlst du aus der vorhandenen Historie hoch; fehlt sie, ist der
    bisherige Stand v1. Beantwortete offene Punkte wandern als Entscheidung in
@@ -130,7 +137,8 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
 
    ```
    ### Umsetzungsplan aktualisiert
-   Version vN. Aenderungen: <ein bis drei Stichpunkte>. Plan: <Link zum Plan-Kommentar>
+   Version vN - <Plan-Link>
+   - <Aenderung, hoechstens drei Stichpunkte>
    ```
 
 9. **Zusammenfassung.** Fuenf bis zehn Zeilen: neue Version, was sich geaendert
@@ -150,4 +158,6 @@ setzt ihn in `repos/<Ziel-Repo>/...` ein.
 - Was du nicht sicher weisst, gehoert unter *Offene Punkte* - nicht in die
   Schritte.
 - Schreibe den Plan so, dass ihn jemand ohne diesen Chatverlauf abarbeiten kann.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.

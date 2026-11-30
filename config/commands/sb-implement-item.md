@@ -77,11 +77,31 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
    `gh pr create --repo <Ziel-Repo> --base <Ziel-Branch> --head <branch>`.
    Soll der PR aus einem Fork ins Original gehen, lautet es
    `--repo <Original> --head <fork-owner>:<branch>`.
-   Der Beschreibungstext enthaelt:
-   - was geaendert wurde und warum
-   - wie es getestet wurde
-   - bewusste Abweichungen vom Plan
-   - abschliessend `Closes #<nummer>`
+   Der Beschreibungstext folgt diesem Aufbau:
+
+   ```
+   <Kurzfassung, 1-3 Saetze: was der PR bewirkt>
+
+   ### Aenderungen
+   - <Stichpunkt je Aenderung, mit `datei:zeile`, wo es hilft>
+
+   ### Getestet
+   - <Befehl> - <Ergebnis in einem Halbsatz>
+
+   <details><summary>Testausgabe</summary>
+
+   ...
+   </details>
+
+   ### Entscheidungen und Abweichungen
+   - <uebernommene Vorschlaege aus *Offene Punkte*, Abweichungen vom Plan
+     mit Grund - Abschnitt weglassen, wenn leer>
+
+   Closes #<nummer>
+   ```
+
+   Den Plan nicht nacherzaehlen - was dort steht, ist per `#<nummer>`
+   verlinkt.
 
 7. **Zusammenfassung.** Nenne PR-URL, Branch, geaenderte Dateien, Testergebnis
    und alles, was offen bleibt. Schliesse mit dem Hinweis, dass die Pruefung
@@ -95,4 +115,6 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
 - Keine Zugangsdaten in Commits; `.env`-Dateien werden weder veraendert noch
   eingecheckt.
 - Bleibt ein Schritt unklar, frage nach, statt eine Annahme zu implementieren.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.
