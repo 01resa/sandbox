@@ -56,13 +56,14 @@ services:
       GH_HOST: ${GH_HOST:-github.com}
       GITHUB_TOOLSETS: ${GITHUB_TOOLSETS:-context,repos,issues,pull_requests,labels,users,projects}
       GITHUB_READ_ONLY: ${GITHUB_READ_ONLY:-}
-      # Vorgaben fuer /sb-plan-item und /sb-implement-item
+      # Project-Board, siehe config/commands/_board.md
       GITHUB_PROJECT_OWNER: ${GITHUB_PROJECT_OWNER:-}
       GITHUB_PROJECT_NUMBER: ${GITHUB_PROJECT_NUMBER:-}
       GITHUB_PROJECT_STATUS_FIELD: ${GITHUB_PROJECT_STATUS_FIELD:-Status}
       GITHUB_STATUS_PLANNED: ${GITHUB_STATUS_PLANNED:-Ready}
       GITHUB_STATUS_IN_PROGRESS: ${GITHUB_STATUS_IN_PROGRESS:-In Progress}
       GITHUB_STATUS_IN_REVIEW: ${GITHUB_STATUS_IN_REVIEW:-In Review}
+      GITHUB_STATUS_DONE: ${GITHUB_STATUS_DONE:-Done}
 
     volumes:
       # Projekte: liegen auf dem Mac, sichtbar im Container unter /work
