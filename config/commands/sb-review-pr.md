@@ -72,8 +72,9 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
        Review ausdruecklich und empfiehl dem Nutzer, den Thread aufzuloesen.
      - **nicht tragfaehig** - der Befund bleibt bestehen; beim Einstellen des
        Reviews (Schritt 7) antwortest du im Thread mit einer Zeile, die mit
-       `**Bleibt offen**` beginnt, und der Begruendung. Erst damit gilt der
-       Thread fuer `/sb-item-status` und `/sb-address-review` wieder als offen.
+       `**Bleibt offen**` beginnt, und der Begruendung in 1-2 Saetzen. Erst
+       damit gilt der Thread fuer `/sb-item-status` und `/sb-address-review`
+       wieder als offen.
 
    Gibt es kein verknuepftes Issue oder keinen Plan, pruefe trotzdem und halte
    im Review fest, dass der Massstab fehlt.
@@ -131,17 +132,21 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    ## Review
    **Empfehlung: mergebar | mergebar nach manueller Pruefung | nachbessern** - geprueft auf Stand <kurzer SHA>
 
+   <Kurzfassung, 1-3 Saetze: warum diese Empfehlung>
+
    ### Abdeckung
    | Kriterium / Plan-Schritt | Stand | Fundstelle |
    |---|---|---|
 
    ### Befunde
-   - **Blocker** `pfad/datei.ext:42` - ...
+   - **Blocker** `pfad/datei.ext:42` - Problem; Vorschlag
    - **Sollte** ...
    - **Hinweis** ...
 
-   ### Lokale Pruefung
-   Tests / Linter / Build: Befehl und Ergebnis
+   <details><summary>Lokale Pruefung</summary>
+
+   Tests / Linter / Build: Befehl und Ergebnis, Ausgabe gekuerzt
+   </details>
 
    ### Manuelle Pruefung
    (nur bei *mergebar nach manueller Pruefung*) je Pruefung: Befehl,
@@ -200,4 +205,6 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 - Den eigenen Arbeitsstand nicht veraendern: kein Checkout im Hauptverzeichnis,
   gepruefte Staende nur im Worktree unter `/tmp`.
 - Keine Zugangsdaten oder Inhalte aus `.env`-Dateien in Kommentare uebernehmen.
+- Texte fuer GitHub folgen `/opt/agent-commands/_style.md` - lies die Datei,
+  bevor du den ersten schreibst.
 - Antworte auf Deutsch.
