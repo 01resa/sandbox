@@ -1,0 +1,64 @@
+---
+description: Bausteine fuer das Project-Board - kein Befehl, wird von den sb-Befehlen gelesen
+---
+
+Diese Datei ist **kein Befehl**. Sie beschreibt, wie die `sb-`-Befehle den
+Status eines Issues auf dem GitHub-Project-Board setzen. Wurde sie direkt
+aufgerufen, sage das und tue nichts weiter.
+
+Ein Befehl, der den Status setzt, nennt nur den Zielwert, z. B.
+`GITHUB_STATUS_DONE`, und arbeitet dann die Schritte unten ab.
+
+## Konfiguration
+
+Die Werte kommen aus der `.env` und stehen im Container als Umgebungsvariablen
+bereit:
+
+| Variable | Bedeutung | Voreinstellung |
+|---|---|---|
+| `GITHUB_PROJECT_OWNER` | Organisation oder Nutzer, dem das Board gehoert | - |
+| `GITHUB_PROJECT_NUMBER` | Nummer aus der Board-URL | - |
+| `GITHUB_PROJECT_STATUS_FIELD` | Name des Statusfelds | `Status` |
+| `GITHUB_STATUS_PLANNED` | Spalte nach dem Planen | `Ready` |
+| `GITHUB_STATUS_IN_PROGRESS` | Spalte waehrend der Umsetzung | `In Progress` |
+| `GITHUB_STATUS_IN_REVIEW` | Spalte bei offenem PR | `In Review` |
+| `GITHUB_STATUS_DONE` | Spalte nach dem Merge | `Done` |
+
+Sind `GITHUB_PROJECT_OWNER` oder `GITHUB_PROJECT_NUMBER` leer, gibt es kein
+Board: Schritt ueberspringen, in der Zusammenfassung "Board: nicht
+konfiguriert" vermerken, **kein** Abbruch.
+
+## Status setzen
+
+Eingaben: Issue-URL (`gh issue view <nr> --repo <Ziel-Repo> --json url -q .url`)
+und der Zielwert, etwa `"$GITHUB_STATUS_DONE"`.
+
+```sh
+O="$GITHUB_PROJECT_OWNER"; N="$GITHUB_PROJECT_NUMBER"
+F="${GITHUB_PROJECT_STATUS_FIELD:-Status}"; V="<Zielwert>"; U="<Issue-URL>"
+
+PID="$(gh project view "$N" --owner "$O" --format json --jq .id)"
+FIELDS="$(gh project field-list "$N" --owner "$O" --format json)"
+FID="$(printf '%s' "$FIELDS" | jq -r --arg f "$F" '.fields[] | select(.name == $f) | .id')"
+OID="$(printf '%s' "$FIELDS" | jq -r --arg f "$F" --arg v "$V" \
+  '.fields[] | select(.name == $f) | .options[]? | select(.name == $v) | .id')"
+IID="$(gh project item-list "$N" --owner "$O" --limit 1000 --format json \
+  | jq -r --arg u "$U" '.items[] | select(.content.url == $u) | .id')"
+[ -n "$IID" ] || IID="$(gh project item-add "$N" --owner "$O" --url "$U" --format json --jq .id)"
+gh project item-edit --id "$IID" --project-id "$PID" --field-id "$FID" --single-select-option-id "$OID"
+```
+
+Fehlt das Issue auf dem Board, legt `item-add` es an. Ist `FID` oder `OID`
+leer, nicht `item-edit` aufrufen, sondern den Fehler unten melden.
+
+## Fehler
+
+Ein Board-Fehler bricht den Befehl **nicht** ab - der eigentliche Schritt
+(Plan, PR, Merge) ist dann schon erledigt. Nenne stattdessen in der
+Zusammenfassung Ursache und Abhilfe:
+
+| Fehlerbild | Ursache, Abhilfe |
+|---|---|
+| `gh project view` scheitert mit Rechtefehler | Token ohne `project` (Classic) bzw. Projects-Recht (fine-grained), siehe README *Token anlegen* |
+| `FID` leer | Statusfeld heisst anders: `GITHUB_PROJECT_STATUS_FIELD` anpassen |
+| `OID` leer | Spalte gibt es nicht: Wert in der `.env` genau wie auf dem Board schreiben |
