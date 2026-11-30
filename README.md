@@ -28,8 +28,10 @@ sandbox/
 │   │   ├── sb-implement-item.md   Plan umsetzen, Pull Request anlegen
 │   │   ├── sb-review-pr.md        Pull Request vor dem Merge pruefen
 │   │   ├── sb-address-review.md   Review-Befunde und rote Checks abarbeiten
+│   │   ├── sb-merge-item.md       freigegebenen PR mergen, Vorgang abschliessen
 │   │   ├── sb-item-status.md      Phase und naechster Schritt (nur lesend)
-│   │   └── _style.md              Stilregel fuer GitHub-Texte (kein Befehl)
+│   │   ├── _style.md              Stilregel fuer GitHub-Texte (kein Befehl)
+│   │   └── _board.md              Board-Status setzen (kein Befehl)
 │   ├── skills/             duenne SKILL.md-Huellen auf dieselben Texte
 │   ├── opencode/opencode.json   Konfiguration inkl. GitHub-MCP-Server
 │   └── claude/settings.json Vorlage fuer Claude Code
@@ -125,7 +127,7 @@ kein zusätzlicher Dienst. Wer stattdessen den von GitHub gehosteten Server nutz
 will, dreht in `config/opencode/opencode.json` die beiden `enabled`-Schalter um:
 `github` auf `false`, `github-remote` auf `true`. Danach `./sandbox.sh restart`.
 
-### Project-Board (optional, derzeit ungenutzt)
+### Project-Board (optional)
 
 ```
 GITHUB_PROJECT_OWNER=meine-orga
@@ -134,14 +136,16 @@ GITHUB_PROJECT_STATUS_FIELD=Status
 GITHUB_STATUS_PLANNED="Ready"
 GITHUB_STATUS_IN_PROGRESS="In Progress"
 GITHUB_STATUS_IN_REVIEW="In Review"
+GITHUB_STATUS_DONE="Done"
 ```
 
 Owner und Nummer stehen in der Board-URL:
 `github.com/orgs/<owner>/projects/<nummer>`. Die Statuswerte müssen genau so
 heißen wie die Spalten auf dem Board.
 
-Die mitgelieferten Befehle arbeiten derzeit nur mit Issues und werten diese
-Variablen nicht aus - sie stehen bereit, falls spaeter ein Board dazukommt.
+Derzeit setzt nur `/sb-merge-item` einen Board-Status (`GITHUB_STATUS_DONE`).
+Die uebrigen Statuswerte stehen fuer die anderen Befehle bereit. Bleiben Owner
+oder Nummer leer, wird der Board-Schritt uebersprungen.
 
 ## Die beiden Agenten
 
@@ -265,7 +269,7 @@ opencode        # oder: claude
                                    +--------------+--> /sb-implement-item <----+          |
                                                              | PR offen                   |
                                                              v                            |
-                                          +------> /sb-review-pr --- mergebar -------> Merge (von Hand)
+                                          +------> /sb-review-pr --- mergebar -------> /sb-merge-item
                                           |             |
                                           |        nachbessern
                                           |             v
@@ -283,14 +287,16 @@ wieder - kein Befehl braucht den Chatverlauf eines anderen. Die Uebergaben:
 | `/sb-implement-item 42` | Plan | Branch `feature/42-<slug>`, Commits `Refs #42`, PR `Closes #42` | - |
 | `/sb-review-pr 57` | PR, Issue, Plan, CI, Antworten in Threads | Review mit Inline-Kommentaren und Empfehlung; abgelehnte Antworten | `## Review`, `**Bleibt offen**` |
 | `/sb-address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
+| `/sb-merge-item 42` | Issue, PR, letztes Review, CI, offene Threads | Squash-Merge, geschlossenes Issue, Board-Status *Done* | - |
 | `/sb-item-status [42]` | alles oben | nichts | - |
 
 `/sb-create-item`, `/sb-replan-item`, `/sb-review-pr` und `/sb-address-review`
 zeigen vor jedem Schreiben auf GitHub einen Entwurf und warten auf Zustimmung.
 `/sb-plan-item` und `/sb-implement-item` arbeiten ohne diesen Zwischenstopp:
 Der Plan ist ein Kommentar, der sich jederzeit nachziehen laesst, und die
-Umsetzung endet in einem Pull Request, der erst geprueft wird. Gemergt wird von
-keinem Befehl.
+Umsetzung endet in einem Pull Request, der erst geprueft wird. Gemergt wird
+nur von `/sb-merge-item`, und zwar erst nach einer Vorschau und ausdruecklicher
+Bestaetigung.
 
 ### Die Schritte im Einzelnen
 
@@ -341,7 +347,15 @@ ab, antwortet es mit `**Bleibt offen**`, und der Thread zaehlt wieder als offen.
 Danach wieder `/sb-review-pr 57` - es bewertet auch die Antworten in den
 Threads -, bis die Empfehlung *mergebar* lautet.
 
-**7. Mergen** bleibt Handarbeit - im Browser oder mit `gh pr merge`.
+**7. Mergen.** `/sb-merge-item 42` prueft zuerst, ob der PR wirklich bereit
+ist: letztes Review *mergebar* und juenger als der letzte Commit, Checks gruen
+oder keine CI, keine unbeantworteten Threads, keine Konflikte, kein Entwurf.
+Fehlt etwas, bricht es mit Grund und dem passenden Befehl ab. Bei *mergebar
+nach manueller Pruefung* fragt es, ob die Pruefungen erledigt sind. Dann zeigt
+es, was geschehen wird, und merged erst nach ausdruecklicher Bestaetigung per
+Squash. Danach schliesst es das Issue, setzt das Board auf *Done* (falls
+konfiguriert), loescht den Branch und aktualisiert `main` lokal. Statt der
+Issue-Nummer geht auch die PR-Nummer.
 
 **Jederzeit:** `/sb-item-status` zeigt alle offenen Issues mit Phase
 (*Ungeplant*, *Geplant*, *Plan veraltet*, *Wartet auf Antwort*, *Review offen*,
@@ -365,11 +379,12 @@ ein; `/sb-item-status` weist darauf hin.
 
 ### Project-Boards
 
-Die Befehle arbeiten bewusst nur mit Issues. Die Board-Variablen
-(`GITHUB_PROJECT_OWNER`, `GITHUB_PROJECT_NUMBER`, `GITHUB_STATUS_*`) stehen
-weiterhin in der `.env` und werden in den Container gereicht, aktuell aber von
-keinem Befehl ausgewertet. Das Toolset `projects` ist beim MCP-Server ebenfalls
-noch aktiv - die Werkzeuge sind also da, falls spaeter doch ein Board dazukommt.
+Die Board-Variablen (`GITHUB_PROJECT_OWNER`, `GITHUB_PROJECT_NUMBER`,
+`GITHUB_STATUS_*`) stehen in der `.env` und werden in den Container gereicht.
+Wie ein Befehl den Status setzt, steht an einer Stelle:
+`config/commands/_board.md`. Bisher nutzt das nur `/sb-merge-item`; ohne
+Board-Variablen wird der Schritt uebersprungen. Die uebrigen Befehle arbeiten
+weiterhin nur mit Issues.
 
 ## Taeglicher Gebrauch
 
