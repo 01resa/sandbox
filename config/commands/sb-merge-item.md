@@ -34,15 +34,27 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 
 ## Vorgehen
 
-1. **Issue und PR bestimmen.**
+1. **Issue und PR bestimmen.** Zuerst klaeren, ob die Nummer ein PR ist -
+   `gh issue view` liefert auch fuer PRs ein Ergebnis und taugt dafuer nicht:
+
+   ```sh
+   gh api "repos/<Ziel-Repo>/issues/<nr>" --jq '.pull_request != null'
+   ```
+
+   Bei `true` ist `<nr>` der PR. Das Issue kommt dann aus
+
+   ```sh
+   gh pr view <nr> --repo <Ziel-Repo> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'
+   ```
+
+   Kein Issue -> Abbruch; mehrere -> nachfragen, welches gemeint ist. Mit der
+   Issue-Nummer geht es weiter wie bei einem Issue-Argument.
+
+   Bei `false` ist `<nr>` das Issue:
 
    ```sh
    gh issue view <nr> --repo <Ziel-Repo> --json number,title,state,url,closedByPullRequestsReferences
    ```
-
-   Findet `gh issue view` nichts, weil die Nummer ein PR ist, nimm das Issue
-   aus dessen `closingIssuesReferences` bzw. `Closes #<nr>` im PR-Text. Ohne
-   verknuepftes Issue: Abbruch.
 
    Von den verknuepften PRs zaehlen nur offene. Ist keiner offen, pruefe
    zusaetzlich offene PRs mit dem Branch `feature/<nr>-*`. Kein PR -> Abbruch
