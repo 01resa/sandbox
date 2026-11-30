@@ -45,11 +45,16 @@ OID="$(printf '%s' "$FIELDS" | jq -r --arg f "$F" --arg v "$V" \
 IID="$(gh project item-list "$N" --owner "$O" --limit 1000 --format json \
   | jq -r --arg u "$U" '.items[] | select(.content.url == $u) | .id')"
 [ -n "$IID" ] || IID="$(gh project item-add "$N" --owner "$O" --url "$U" --format json --jq .id)"
-gh project item-edit --id "$IID" --project-id "$PID" --field-id "$FID" --single-select-option-id "$OID"
+if [ -n "$PID" ] && [ -n "$FID" ] && [ -n "$OID" ] && [ -n "$IID" ]; then
+  gh project item-edit --id "$IID" --project-id "$PID" --field-id "$FID" --single-select-option-id "$OID"
+else
+  echo "Board: ID fehlt - PID='$PID' FID='$FID' OID='$OID' IID='$IID'"
+fi
 ```
 
-Fehlt das Issue auf dem Board, legt `item-add` es an. Ist `FID` oder `OID`
-leer, nicht `item-edit` aufrufen, sondern den Fehler unten melden.
+Fehlt das Issue auf dem Board, legt `item-add` es an. Vor `item-edit`
+muessen **alle vier** IDs gesetzt sein - `PID`, `FID`, `OID`, `IID`. Ist eine
+leer, `item-edit` nicht aufrufen, sondern den Fehler unten melden.
 
 ## Fehler
 
@@ -59,6 +64,7 @@ Zusammenfassung Ursache und Abhilfe:
 
 | Fehlerbild | Ursache, Abhilfe |
 |---|---|
-| `gh project view` scheitert mit Rechtefehler | Token ohne `project` (Classic) bzw. Projects-Recht (fine-grained), siehe README *Token anlegen* |
+| `PID` leer, `gh project view` scheitert | Token ohne `project` (Classic) bzw. Projects-Recht (fine-grained), siehe README *Token anlegen*; oder Owner/Nummer falsch |
 | `FID` leer | Statusfeld heisst anders: `GITHUB_PROJECT_STATUS_FIELD` anpassen |
 | `OID` leer | Spalte gibt es nicht: Wert in der `.env` genau wie auf dem Board schreiben |
+| `IID` leer, `item-add` scheitert | Issue liegt in einem Repository, das das Board nicht aufnehmen darf, oder fehlende Schreibrechte; Meldung von `gh` nennen |
