@@ -15,6 +15,7 @@ services:
         INSTALL_GO: ${INSTALL_GO:-true}
         GO_VERSION: ${GO_VERSION:-}
         INSTALL_RUST: ${INSTALL_RUST:-false}
+        INSTALL_DOCKER: ${INSTALL_DOCKER:-true}
         ENABLE_SUDO: ${ENABLE_SUDO:-true}
         INSTALL_OPENCODE: ${INSTALL_OPENCODE:-true}
         OPENCODE_VERSION: ${OPENCODE_VERSION:-}
@@ -107,6 +108,16 @@ services:
     cpus: ${SANDBOX_CPUS:-4}
     mem_limit: ${SANDBOX_MEMORY:-6g}
     pids_limit: 4096
+
+    # --- Eigener Docker-Daemon (INSTALL_DOCKER) -------------------------
+    # Der Daemon im Container braucht erweiterte Rechte. Mit
+    # INSTALL_DOCKER=false laeuft der Container ohne sie. Der Docker-Socket
+    # des Hosts wird bewusst NICHT eingehaengt.
+    privileged: ${INSTALL_DOCKER:-true}
+    # Daten des Daemons nur im Arbeitsspeicher: Images und Container sind
+    # nach jedem Neustart weg. Der Platz zaehlt gegen SANDBOX_MEMORY.
+    tmpfs:
+      - /var/lib/docker:exec,size=${DOCKER_TMPFS_SIZE:-4g}
 
 volumes:
   opencode-data:

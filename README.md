@@ -18,6 +18,7 @@ sandbox/
 ├── docker/
 │   ├── Dockerfile          Image: Debian + Go/Node/Python + opencode
 │   ├── entrypoint.sh       Startlogik (Git-Identitaet, Verzeichnisse)
+│   ├── start-dockerd.sh    startet den eigenen Docker-Daemon (INSTALL_DOCKER)
 │   └── bashrc.d/sandbox.sh Begruessung und Prompt im Container
 ├── .gitattributes          haelt LF-Zeilenenden fuer den Container
 ├── config/
@@ -395,7 +396,7 @@ weiterhin nur mit Issues.
 ./sandbox.sh clone owner/repo
 ./sandbox.sh gh pr list
 ./sandbox.sh status
-./sandbox.sh doctor      # Selbsttest: Docker, Image, Werkzeuge; Exit 1, wenn Skill-Huellen fehlen
+./sandbox.sh doctor      # Selbsttest: Docker, Image, Werkzeuge; Exit 1, wenn Skill-Huellen fehlen oder der Docker-Daemon im Container nicht antwortet
 ./sandbox.sh setup-mcp   # GitHub-MCP bei Claude Code eintragen
 ./sandbox.sh reseed      # Vorlagen aus config/ neu in den Container kopieren
 ./sandbox.sh stop
@@ -426,6 +427,14 @@ Claude Code. Rust laesst sich mit `INSTALL_RUST=true`
 zuschalten, einzelne Toolchains mit `INSTALL_NODE=false` usw. abschalten.
 Zusaetzliche Debian-Pakete kommen ueber `EXTRA_APT_PACKAGES` ins Image.
 Nach jeder Aenderung an diesen Schaltern: `./sandbox.sh rebuild`.
+
+Mit `INSTALL_DOCKER=true` (voreingestellt) kommen Docker, `docker compose`
+und `buildx` ins Image, und im Container laeuft ein eigener Docker-Daemon.
+`docker` funktioniert dort als `dev` ohne `sudo`. Der Daemon ist vom Docker
+des Macs getrennt: Er sieht dessen Container und Images nicht und umgekehrt.
+Seine Daten liegen in einem tmpfs (`DOCKER_TMPFS_SIZE`, voreingestellt `4g`,
+zaehlt gegen `SANDBOX_MEMORY`) und sind nach jedem Neustart der Sandbox weg.
+Den Preis dafuer beschreibt *Abgrenzung und Grenzen der Isolation*.
 
 ## Windows
 
@@ -464,6 +473,17 @@ Der auskommentierte SSH-Mount in der `compose.yaml` heisst unter Windows
   Claude-API und Paketinstallationen gebraucht.
 * Kein Docker-Socket ist eingehaengt: aus der Sandbox heraus lassen sich keine
   Container auf dem Mac starten.
+* **`INSTALL_DOCKER=true` lockert die Isolation.** Der eigene Docker-Daemon
+  braucht einen privilegierten Container (`privileged: true`). Wer im Container
+  root wird - ueber `sudo` oder ueber den Daemon selbst, z. B. mit
+  `docker run --privileged -v /:/host` - hat damit alle Capabilities und
+  Zugriff auf die Geraete der Docker-VM. Von dort aus ist auch der Docker des
+  Macs erreichbar. `ENABLE_SUDO=false` schliesst das nicht, denn Mitglieder
+  der Gruppe `docker` sind faktisch root. Getrennt ist der Daemon also im
+  normalen Gebrauch, nicht gegenueber Code, der gezielt ausbrechen will.
+  Wer fremden oder ungeprueften Code ausfuehrt, setzt `INSTALL_DOCKER=false`
+  und baut neu (`./sandbox.sh rebuild`) - dann laeuft der Container ohne
+  erweiterte Rechte.
 * `ANTHROPIC_API_KEY` liegt nur in der `.env` und als Umgebungsvariable im
   laufenden Container. Wer stattdessen die Abo-Anmeldung nutzt, hat gar keinen
   Schluessel auf der Platte - die Sitzungstoken liegen dann in den Volumes.

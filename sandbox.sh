@@ -243,7 +243,16 @@ AUTH
         echo "  GitHub-Token:      $([ -n "${GH_TOKEN:-}" ] && echo gesetzt || echo fehlt)"
         echo "  Anthropic-Key:     $([ -n "${ANTHROPIC_API_KEY:-}" ] && echo gesetzt || echo fehlt)"
         echo "  Claude-Anmeldung:  $([ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json" ] && echo vorhanden || echo fehlt)"
-        [ -z "$missing" ]
+        docker_ok=1
+        if ! command -v docker >/dev/null 2>&1; then
+          echo "  docker:            abgeschaltet (INSTALL_DOCKER=false)"
+        elif v="$(docker info --format "{{.ServerVersion}}" 2>/dev/null)" && [ -n "$v" ]; then
+          echo "  docker:            Daemon antwortet ($v), $(docker compose version --short 2>/dev/null || echo "compose FEHLT")"
+        else
+          echo "  docker:            FEHLER - Daemon antwortet nicht, siehe /var/log/dockerd.log"
+          docker_ok=0
+        fi
+        [ -z "$missing" ] && [ "$docker_ok" = 1 ]
       ' || rc=$?
     else
       warn "Fuer den vollstaendigen Test: ./sandbox.sh start"
