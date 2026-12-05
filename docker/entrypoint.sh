@@ -44,4 +44,11 @@ if [ -n "${GH_TOKEN:-}" ]; then
   git config --global credential.https://gist.github.com.helper "!gh auth git-credential"
 fi
 
+# Eigener Docker-Daemon (INSTALL_DOCKER=true). Ein Fehlschlag haelt den
+# Container nicht auf - ./sandbox.sh doctor zeigt dann den Fehler.
+if command -v dockerd >/dev/null 2>&1; then
+  sudo -n /usr/local/bin/start-dockerd \
+    || echo "Warnung: Docker-Daemon nicht gestartet, siehe ./sandbox.sh doctor" >&2
+fi
+
 exec "$@"

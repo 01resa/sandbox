@@ -23,6 +23,7 @@ ARG INSTALL_PYTHON=true
 ARG INSTALL_GO=true
 ARG GO_VERSION=
 ARG INSTALL_RUST=false
+ARG INSTALL_DOCKER=true
 ARG ENABLE_SUDO=true
 ARG INSTALL_OPENCODE=true
 ARG OPENCODE_VERSION=
@@ -109,6 +110,28 @@ RUN set -eux; \
       rustc --version; \
     fi
 
+# ---------------------------------------------------------------- Docker (optional)
+# Eigener Docker-Daemon in der Sandbox, getrennt vom Docker des Hosts: es
+# wird kein Host-Socket eingehaengt. Der Daemon braucht einen privilegierten
+# Container (compose.yaml) und startet ueber /usr/local/bin/start-dockerd.
+RUN set -eux; \
+    if [ "${INSTALL_DOCKER}" = "true" ]; then \
+      install -m 0755 -d /etc/apt/keyrings; \
+      curl -fsSL https://download.docker.com/linux/debian/gpg \
+        -o /etc/apt/keyrings/docker.asc; \
+      chmod a+r /etc/apt/keyrings/docker.asc; \
+      . /etc/os-release; \
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian ${VERSION_CODENAME} stable" \
+        > /etc/apt/sources.list.d/docker.list; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends \
+        docker-ce docker-ce-cli containerd.io \
+        docker-buildx-plugin docker-compose-plugin \
+        iptables; \
+      rm -rf /var/lib/apt/lists/*; \
+      docker --version; docker compose version; \
+    fi
+
 # ---------------------------------------------------------------- opencode
 # Der offizielle Installer legt das Binary unter $HOME/.opencode/bin ab;
 # es wird anschliessend nach /usr/local/bin verschoben, damit es fuer alle
@@ -157,6 +180,12 @@ RUN set -eux; \
       echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-dev; \
       chmod 0440 /etc/sudoers.d/90-dev; \
     fi; \
+    if [ "${INSTALL_DOCKER}" = "true" ]; then \
+      getent group docker >/dev/null || groupadd docker; \
+      usermod -aG docker dev; \
+      echo 'dev ALL=(root) NOPASSWD: /usr/local/bin/start-dockerd' > /etc/sudoers.d/91-dockerd; \
+      chmod 0440 /etc/sudoers.d/91-dockerd; \
+    fi; \
     mkdir -p /work \
              /home/dev/.config/opencode \
              /home/dev/.config/gh \
@@ -182,9 +211,11 @@ ENV HOME=/home/dev \
 # Ergebnis nur fuer root lesbar und der Container startet nicht.
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY bashrc.d/sandbox.sh /etc/profile.d/zz-sandbox.sh
-RUN chmod 0755 /usr/local/bin/entrypoint.sh \
+COPY start-dockerd.sh /usr/local/bin/start-dockerd
+RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/start-dockerd \
  && chmod 0644 /etc/profile.d/zz-sandbox.sh \
- && chown root:root /usr/local/bin/entrypoint.sh /etc/profile.d/zz-sandbox.sh
+ && chown root:root /usr/local/bin/entrypoint.sh /usr/local/bin/start-dockerd \
+      /etc/profile.d/zz-sandbox.sh
 
 USER dev
 WORKDIR /work
