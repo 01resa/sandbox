@@ -88,7 +88,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Verweise:   <#nr, ...> | -
    ```
 
-6. **Kommentar.** Derselbe Text fuer jeden geschlossenen Eintrag, nach
+6. **Kommentar.** Ein Text fuer jeden geschlossenen Eintrag, nach
    `/opt/agent-commands/_style.md`. Erste Zeile ist der Marker:
 
    ```
@@ -98,8 +98,14 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 
    - Verweise: <#nr, ...>             (Zeile weglassen, wenn leer)
    - Mit verworfen: #<gegenpart>      (Zeile weglassen, wenn leer)
-   - Wieder oeffnen: `gh issue reopen <nr> --repo <Ziel-Repo>` | `gh pr reopen <nr> --repo <Ziel-Repo>`
+   - Wieder oeffnen:
+     - `gh issue reopen <nr> --repo <Ziel-Repo>`
+     - `gh pr reopen <pr> --repo <Ziel-Repo>`
    ```
+
+   Unter *Wieder oeffnen* steht je geschlossenem Eintrag eine Zeile - beim
+   Paar Issue und PR beide, in beiden Kommentaren; bleibt der Gegenpart offen,
+   nur die eigene.
 
 7. **Schliessen.** Den Kommentar **nie** als Argument in `"..."` uebergeben:
    Die Shell fuehrt die Backticks der Zeile *Wieder oeffnen* sonst als Befehl
