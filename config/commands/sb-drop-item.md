@@ -24,12 +24,19 @@ R="$(gh repo view "$(git remote get-url origin 2>/dev/null)" --json nameWithOwne
 echo "Ziel-Repo:   ${R:-nicht ermittelbar (kein Git-Repository oder kein origin)}"
 [ -n "$R" ] && gh repo view "$R" --json isFork,parent \
   -q 'if .isFork then "Fork:        ja, von \(.parent.owner.login)/\(.parent.name)" else "Fork:        nein" end'
-echo "Board:       ${GITHUB_PROJECT_OWNER:-(kein Owner)} / ${GITHUB_PROJECT_NUMBER:-(keine Nummer)}, Feld ${GITHUB_PROJECT_STATUS_FIELD:-Status} -> ${GITHUB_STATUS_WONT_DO:-Won't do}"
+W=${GITHUB_STATUS_WONT_DO:-"Won't do"}
+echo "Board:       ${GITHUB_PROJECT_OWNER:-(kein Owner)} / ${GITHUB_PROJECT_NUMBER:-(keine Nummer)}, Feld ${GITHUB_PROJECT_STATUS_FIELD:-Status} -> $W"
 git status -sb | head -20
 ```
 
 Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
 `--repo` an bzw. setzt ihn in `repos/<Ziel-Repo>/...` ein.
+
+Der Board-Zielwert `W` faellt auf `Won't do` zurueck, wenn
+`GITHUB_STATUS_WONT_DO` leer ist - etwa in einem Container, der vor Einfuehrung
+der Variable gestartet wurde. Schreibe ihn in Shell-Befehlen immer als
+`${GITHUB_STATUS_WONT_DO:-"Won't do"}`: Ohne die inneren Anfuehrungszeichen
+oeffnet der Apostroph ein Quoting, und die Shell bricht ab.
 
 ## Vorgehen
 
@@ -70,8 +77,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
      Branch lokal ausgecheckt und zeigt `git status` aus Schritt 0
      uncommittete Aenderungen, frage jetzt, wie damit verfahren werden soll.
    - **Board:** Ist es konfiguriert, ermittle wie in
-     `/opt/agent-commands/_board.md` `PID`, `FID` und `OID` fuer den Zielwert
-     `"${GITHUB_STATUS_WONT_DO:-Won't do}"` - ohne `item-add` und ohne
+     `/opt/agent-commands/_board.md` `PID`, `FID` und `OID` mit
+     `V=${GITHUB_STATUS_WONT_DO:-"Won't do"}` - ohne `item-add` und ohne
      `item-edit`. Ist `OID` leer, fehlt die Status-Option: in der Vorschau
      deutlich vermerken.
 
@@ -83,7 +90,7 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    PR:         #<pr> <titel> bekommt Label wontfix und wird geschlossen | bleibt offen | -
    Label:      wontfix vorhanden | wird angelegt
    Branch:     <headRefName> wird remote und lokal geloescht | bleibt | fremdes Repository, bleibt
-   Board:      Status -> <GITHUB_STATUS_WONT_DO> | Option fehlt, siehe unten | nicht konfiguriert
+   Board:      Status -> <Zielwert aus Schritt 0> | Option fehlt, siehe unten | nicht konfiguriert
    Grund:      <Grund>
    Verweise:   <#nr, ...> | -
    ```
@@ -140,7 +147,8 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    genannt.
 
 8. **Board.** Setze den Status nach `/opt/agent-commands/_board.md` auf
-   `GITHUB_STATUS_WONT_DO`:
+   den Zielwert aus Schritt 0, also `V=${GITHUB_STATUS_WONT_DO:-"Won't do"}`
+   statt `V="$GITHUB_STATUS_WONT_DO"`:
 
    - **Issues:** wie dort beschrieben, inklusive `item-add`.
    - **PRs:** nur, wenn sie schon auf dem Board liegen - ist `IID` leer, kein
@@ -150,9 +158,9 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    Zusammenfassung **deutlich** melden und beschreiben, wie man sie anlegt:
    Board oeffnen -> Spaltenkopf oder Feld `<GITHUB_PROJECT_STATUS_FIELD>` ->
    *Edit field* (bzw. *Settings -> Fields -> Status*) -> *Add option* mit genau
-   dem Namen `<GITHUB_STATUS_WONT_DO>`. Fuer die jetzt geschlossenen Eintraege
-   den Status danach von Hand auf dem Board setzen - ein erneuter Aufruf
-   bricht bei geschlossenen Eintraegen ab.
+   dem Zielwert aus Schritt 0. Fuer die jetzt geschlossenen Eintraege den
+   Status danach von Hand auf dem Board setzen - ein erneuter Aufruf bricht
+   bei geschlossenen Eintraegen ab.
 
 9. **Zusammenfassung.** Fuenf bis zehn Zeilen: geschlossene Eintraege mit Link,
    Label, geloeschte Branches, Board-Status, und alles, was nicht geklappt hat.
