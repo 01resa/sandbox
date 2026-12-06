@@ -42,8 +42,12 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
    - `state_reason` `not_planned`: *Abgeschlossen (verworfen)* - nenne den
      letzten Kommentar, der mit `**Verworfen**` beginnt (Grund, Verweise), und
      den Befehl zum Wiederoeffnen `gh issue reopen <nr> --repo <Ziel-Repo>`.
-   - sonst: *Abgeschlossen (erledigt)* - nenne den PR aus
-     `closedByPullRequestsReferences`, falls vorhanden.
+   - sonst: *Abgeschlossen (erledigt)* - nenne den PR, falls vorhanden;
+     die Abfrage liefert auch gemergte PRs:
+
+     ```sh
+     gh issue view <nr> --repo <Ziel-Repo> --json closedByPullRequestsReferences --jq '.closedByPullRequestsReferences[] | "#\(.number) \(.url)"'
+     ```
 
    Naechster Befehl: keiner. Dann direkt zu *Ausgeben*.
 
