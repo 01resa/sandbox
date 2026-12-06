@@ -101,17 +101,30 @@ Den Wert `Ziel-Repo` (`<owner>/<repo>`) gibst du bei **jedem** `gh`-Aufruf mit
    - Wieder oeffnen: `gh issue reopen <nr> --repo <Ziel-Repo>` | `gh pr reopen <nr> --repo <Ziel-Repo>`
    ```
 
-7. **Schliessen.**
+7. **Schliessen.** Den Kommentar **nie** als Argument in `"..."` uebergeben:
+   Die Shell fuehrt die Backticks der Zeile *Wieder oeffnen* sonst als Befehl
+   aus - der Text geht verloren, und `gh issue reopen` laeuft tatsaechlich.
+   Stattdessen den Text je Eintrag mit einem Heredoc mit `'EOF'` (keine
+   Ersetzung) in eine Datei schreiben, als Kommentar posten und danach ohne
+   `--comment` schliessen. Das schliessende `EOF` steht beim Ausfuehren am
+   Zeilenanfang, ohne die Einrueckung dieser Liste:
 
    ```sh
+   K="$(mktemp)"
+   cat > "$K" <<'EOF'
+   <Kommentar aus Schritt 6>
+   EOF
+
    # Issue
-   gh issue close <nr> --repo <Ziel-Repo> --reason "not planned" --comment "<Kommentar>"
+   gh issue comment <nr> --repo <Ziel-Repo> --body-file "$K"
+   gh issue close <nr> --repo <Ziel-Repo> --reason "not planned"
 
    # PR
    gh label create wontfix --repo <Ziel-Repo> --color ffffff \
      --description "This will not be worked on"          # nur, falls es fehlt
    gh pr edit <pr> --repo <Ziel-Repo> --add-label wontfix
-   gh pr close <pr> --repo <Ziel-Repo> --comment "<Kommentar>" [--delete-branch]
+   gh pr comment <pr> --repo <Ziel-Repo> --body-file "$K"
+   gh pr close <pr> --repo <Ziel-Repo> [--delete-branch]
    ```
 
    `--delete-branch` nur nach Ja in Schritt 4. Es loescht den Remote-Branch
