@@ -23,6 +23,7 @@ bereit:
 | `GITHUB_STATUS_IN_PROGRESS` | Spalte waehrend der Umsetzung | `In Progress` |
 | `GITHUB_STATUS_IN_REVIEW` | Spalte bei offenem PR | `In Review` |
 | `GITHUB_STATUS_DONE` | Spalte nach dem Merge | `Done` |
+| `GITHUB_STATUS_WONT_DO` | Spalte fuer verworfene Eintraege | `Won't do` |
 
 Sind `GITHUB_PROJECT_OWNER` oder `GITHUB_PROJECT_NUMBER` leer, gibt es kein
 Board: Schritt ueberspringen, in der Zusammenfassung "Board: nicht
@@ -66,5 +67,5 @@ Zusammenfassung Ursache und Abhilfe:
 |---|---|
 | `PID` leer, `gh project view` scheitert | Token ohne `project` (Classic) bzw. Projects-Recht (fine-grained), siehe README *Token anlegen*; oder Owner/Nummer falsch |
 | `FID` leer | Statusfeld heisst anders: `GITHUB_PROJECT_STATUS_FIELD` anpassen |
-| `OID` leer | Spalte gibt es nicht: Wert in der `.env` genau wie auf dem Board schreiben |
+| `OID` leer | Spalte gibt es nicht: Wert in der `.env` genau wie auf dem Board schreiben, oder die Option im Status-Feld anlegen (README *Project-Board*) |
 | `IID` leer, `item-add` scheitert | Issue liegt in einem Repository, das das Board nicht aufnehmen darf, oder fehlende Schreibrechte; Meldung von `gh` nennen |

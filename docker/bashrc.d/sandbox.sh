@@ -25,6 +25,7 @@ if [ -z "${SANDBOX_MOTD_SHOWN:-}" ] && [ -t 1 ]; then
   echo "    /sb-review-pr <PR>        PR vor dem Merge pruefen"
   echo "    /sb-address-review <PR>   Review-Befunde und rote Checks abarbeiten"
   echo "    /sb-merge-item <Nr>       freigegebenen PR mergen, Issue abschliessen"
+  echo "    /sb-drop-item <Nr>        Issue oder PR als Won't do schliessen"
   echo "    /sb-item-status [Nr]      Stand und naechster Schritt"
   echo
   if [ -n "${ANTHROPIC_API_KEY:-}" ]; then

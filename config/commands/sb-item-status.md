@@ -10,8 +10,8 @@ auf GitHub noch im Repository.
 
 $ARGUMENTS
 
-Eine Issue-Nummer fuer die Detailansicht. Leer: Uebersicht ueber alle offenen
-Issues (die 30 zuletzt aktualisierten).
+Eine Issue-Nummer fuer die Detailansicht, auch fuer geschlossene Issues.
+Leer: Uebersicht ueber alle offenen Issues (die 30 zuletzt aktualisierten).
 
 ## Schritt 0: Kontext ermitteln
 
@@ -29,7 +29,29 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
 
 ## Vorgehen
 
-1. **Daten holen.** Eine Abfrage liefert alle Marker und Zeitstempel. Fuer die
+1. **Geschlossen?** Nur fuer die Detailansicht: Pruefe zuerst den Zustand -
+   die Abfrage unten liefert nur offene Issues:
+
+   ```sh
+   gh api "repos/<Ziel-Repo>/issues/<nr>" --jq '{pr: (.pull_request != null), state, state_reason, closed_at}'
+   ```
+
+   Ist `<nr>` ein PR, nenne das und verweise auf die Issue-Nummer. Ist das
+   Issue geschlossen, gilt die Phase *Abgeschlossen* und die Regeln aus
+   Schritt 3 entfallen:
+   - `state_reason` `not_planned`: *Abgeschlossen (verworfen)* - nenne den
+     letzten Kommentar, der mit `**Verworfen**` beginnt (Grund, Verweise), und
+     den Befehl zum Wiederoeffnen `gh issue reopen <nr> --repo <Ziel-Repo>`.
+   - sonst: *Abgeschlossen (erledigt)* - nenne den PR, falls vorhanden;
+     die Abfrage liefert auch gemergte PRs:
+
+     ```sh
+     gh issue view <nr> --repo <Ziel-Repo> --json closedByPullRequestsReferences --jq '.closedByPullRequestsReferences[] | "#\(.number) \(.url)"'
+     ```
+
+   Naechster Befehl: keiner. Dann direkt zu *Ausgeben*.
+
+2. **Daten holen.** Eine Abfrage liefert alle Marker und Zeitstempel. Fuer die
    Uebersicht so ausfuehren; fuer ein einzelnes Issue danach mit
    `select(.issue == <nr>)` filtern:
 
@@ -82,7 +104,7 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
      Erkannt wird das am Marker, nicht am Login: Laeuft alles ueber ein Token,
      haben Reviewer und Autor denselben Namen.
 
-2. **Phase bestimmen.** Pruefe die Regeln **von oben nach unten**; die erste,
+3. **Phase bestimmen.** Pruefe die Regeln **von oben nach unten**; die erste,
    die zutrifft, gilt:
 
    | Phase | Bedingung | Naechster Befehl |
@@ -98,6 +120,9 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
    | *Geplant* | Plan vorhanden, sonst nichts | `/sb-implement-item <nr>` |
    | *Ungeplant* | kein Plan | `/sb-plan-item <nr>` |
 
+   Geschlossene Issues tauchen in der Uebersicht nicht auf; in der
+   Detailansicht stehen sie als *Abgeschlossen* (Schritt 1).
+
    CI `PENDING` vermerkst du als "Checks laufen" und nimmst die Phase, die
    ohne CI-Bedingung zutrifft.
 
@@ -109,7 +134,7 @@ Sind Issues abgeschaltet, sage das und beende den Durchgang.
    `/sb-implement-item` uebernimmt den Vorschlag. Nenne sie in der Detailansicht
    trotzdem, damit der Nutzer vorher widersprechen kann.
 
-3. **Ausgeben.**
+4. **Ausgeben.**
    - **Uebersicht:** eine Tabelle mit den Spalten Issue, Titel (gekuerzt),
      Phase, PR, CI, naechster Befehl - sortiert nach Phase, die Phasen, die
      am naechsten an einem Merge stehen, zuerst. Darunter eine Zeile je Phase

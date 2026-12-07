@@ -30,6 +30,7 @@ sandbox/
 │   │   ├── sb-review-pr.md        Pull Request vor dem Merge pruefen
 │   │   ├── sb-address-review.md   Review-Befunde und rote Checks abarbeiten
 │   │   ├── sb-merge-item.md       freigegebenen PR mergen, Vorgang abschliessen
+│   │   ├── sb-drop-item.md        Issue oder PR als "Won't do" schliessen
 │   │   ├── sb-item-status.md      Phase und naechster Schritt (nur lesend)
 │   │   ├── _style.md              Stilregel fuer GitHub-Texte (kein Befehl)
 │   │   └── _board.md              Board-Status setzen (kein Befehl)
@@ -138,15 +139,25 @@ GITHUB_STATUS_PLANNED="Ready"
 GITHUB_STATUS_IN_PROGRESS="In Progress"
 GITHUB_STATUS_IN_REVIEW="In Review"
 GITHUB_STATUS_DONE="Done"
+GITHUB_STATUS_WONT_DO="Won't do"
 ```
 
 Owner und Nummer stehen in der Board-URL:
 `github.com/orgs/<owner>/projects/<nummer>`. Die Statuswerte müssen genau so
 heißen wie die Spalten auf dem Board.
 
-Derzeit setzt nur `/sb-merge-item` einen Board-Status (`GITHUB_STATUS_DONE`).
-Die uebrigen Statuswerte stehen fuer die anderen Befehle bereit. Bleiben Owner
+Derzeit setzen `/sb-merge-item` (`GITHUB_STATUS_DONE`) und `/sb-drop-item`
+(`GITHUB_STATUS_WONT_DO`) einen Board-Status. Die uebrigen Statuswerte stehen
+fuer die anderen Befehle bereit. Bleiben Owner
 oder Nummer leer, wird der Board-Schritt uebersprungen.
+
+**Option "Won't do" anlegen.** Die Standard-Vorlagen von GitHub-Boards kennen
+diese Spalte nicht, und die Befehle legen sie nicht selbst an. Einmalig von
+Hand: Board oeffnen -> *Settings* (Menue `...` oben rechts) -> *Fields* ->
+`Status` -> *Add option* -> Name genau wie `GITHUB_STATUS_WONT_DO`, also
+`Won't do`, speichern. Alternativ in der Tabellenansicht auf den Spaltenkopf
+`Status` -> *Edit field*. Fehlt die Option, schliesst `/sb-drop-item` trotzdem
+und meldet den fehlenden Status deutlich.
 
 ## Die beiden Agenten
 
@@ -289,6 +300,7 @@ wieder - kein Befehl braucht den Chatverlauf eines anderen. Die Uebergaben:
 | `/sb-review-pr 57` | PR, Issue, Plan, CI, Antworten in Threads | Review mit Inline-Kommentaren und Empfehlung; abgelehnte Antworten | `## Review`, `**Bleibt offen**` |
 | `/sb-address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
 | `/sb-merge-item 42` | Issue, PR, letztes Review, CI, offene Threads | Squash-Merge, geschlossenes Issue, Board-Status *Done* | - |
+| `/sb-drop-item 42` | Issue oder PR, verknuepften Gegenpart | Kommentar, Issue *not planned* bzw. PR mit Label `wontfix` geschlossen, Board-Status *Won't do* | `**Verworfen**` |
 | `/sb-item-status [42]` | alles oben | nichts | - |
 
 `/sb-create-item`, `/sb-replan-item`, `/sb-review-pr` und `/sb-address-review`
@@ -358,10 +370,21 @@ Squash. Danach schliesst es das Issue, setzt das Board auf *Done* (falls
 konfiguriert), loescht den Branch und aktualisiert `main` lokal. Statt der
 Issue-Nummer geht auch die PR-Nummer.
 
+**Verwerfen.** `/sb-drop-item 42` schliesst ein Issue oder einen PR, wenn er
+nicht mehr umgesetzt werden soll - in jeder Phase. Es fragt nach dem Grund und
+nach Verweisen (etwa einem Folge-Issue), findet den verknuepften PR bzw. das
+Issue und fragt, ob dieser mit geschlossen wird. Vor dem Schliessen zeigt es
+alle betroffenen Eintraege und wartet auf Bestaetigung; ob der Branch eines PRs
+geloescht wird, fragt es eigens ab. Issues werden als *not planned*
+geschlossen, PRs bekommen das Label `wontfix`. Der Kommentar beginnt mit
+`**Verworfen**` und nennt, wie man wieder oeffnet. Das Board geht auf *Won't
+do*, falls konfiguriert. Statt der Issue-Nummer geht auch die PR-Nummer.
+
 **Jederzeit:** `/sb-item-status` zeigt alle offenen Issues mit Phase
 (*Ungeplant*, *Geplant*, *Plan veraltet*, *Wartet auf Antwort*, *Review offen*,
 *Review veraltet*, *Nachbessern*, *Konflikt*, *Manuelle Pruefung*, *Mergebar*)
-und dem naechsten Befehl; `/sb-item-status 42` zeigt ein Issue im Detail.
+und dem naechsten Befehl; `/sb-item-status 42` zeigt ein Issue im Detail, ein
+geschlossenes als *Abgeschlossen (verworfen)* oder *Abgeschlossen (erledigt)*.
 
 Alle Befehle liegen als Textdateien in `config/commands/` und gelten fuer beide
 Agenten gleichermassen - siehe [Geteilte Befehle](#geteilte-befehle).
@@ -383,7 +406,8 @@ ein; `/sb-item-status` weist darauf hin.
 Die Board-Variablen (`GITHUB_PROJECT_OWNER`, `GITHUB_PROJECT_NUMBER`,
 `GITHUB_STATUS_*`) stehen in der `.env` und werden in den Container gereicht.
 Wie ein Befehl den Status setzt, steht an einer Stelle:
-`config/commands/_board.md`. Bisher nutzt das nur `/sb-merge-item`; ohne
+`config/commands/_board.md`. Bisher nutzen das `/sb-merge-item` und
+`/sb-drop-item`; ohne
 Board-Variablen wird der Schritt uebersprungen. Die uebrigen Befehle arbeiten
 weiterhin nur mit Issues.
 

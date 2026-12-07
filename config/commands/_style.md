@@ -17,7 +17,8 @@ erfassbar.
 - Marker-Zeilen bleiben die **erste** Zeile, die Kurzfassung folgt direkt
   danach. Marker sind z. B. `## Umsetzungsplan`, `### Umsetzungsplan
   aktualisiert`, `## Review` mit der Empfehlungszeile, `**Umgesetzt**`,
-  `**Widersprochen**`, `**Zurueckgestellt**`, `**Bleibt offen**`. Die Befehle
+  `**Widersprochen**`, `**Zurueckgestellt**`, `**Bleibt offen**`,
+  `**Verworfen**`. Die Befehle
   finden ihre Texte an diesen Zeilen wieder - nie umformulieren oder
   voranstellen.
 

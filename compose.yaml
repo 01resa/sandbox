@@ -65,6 +65,7 @@ services:
       GITHUB_STATUS_IN_PROGRESS: ${GITHUB_STATUS_IN_PROGRESS:-In Progress}
       GITHUB_STATUS_IN_REVIEW: ${GITHUB_STATUS_IN_REVIEW:-In Review}
       GITHUB_STATUS_DONE: ${GITHUB_STATUS_DONE:-Done}
+      GITHUB_STATUS_WONT_DO: ${GITHUB_STATUS_WONT_DO:-Won't do}
 
     volumes:
       # Projekte: liegen auf dem Mac, sichtbar im Container unter /work
