@@ -1,5 +1,5 @@
 ---
-description: Ein GitHub-Issue analysieren und den Umsetzungsplan als Kommentar ins Issue schreiben
+description: Ein GitHub-Issue analysieren, den Umsetzungsplan als Kommentar ins Issue schreiben und das Board auf Ready setzen
 ---
 
 Du planst die Umsetzung eines GitHub-Issues. In diesem Durchgang wird **nichts
@@ -22,6 +22,7 @@ echo "Ziel-Repo:   ${R:-nicht ermittelbar (kein Git-Repository oder kein origin)
 [ -n "$R" ] && gh repo view "$R" --json isFork,parent \
   -q 'if .isFork then "Fork:        ja, von \(.parent.owner.login)/\(.parent.name)" else "Fork:        nein" end'
 echo "Branch:      $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '-')"
+echo "Board:       ${GITHUB_PROJECT_OWNER:-(kein Owner)} / ${GITHUB_PROJECT_NUMBER:-(keine Nummer)}, Feld ${GITHUB_PROJECT_STATUS_FIELD:-Status} -> ${GITHUB_STATUS_PLANNED:-Ready}"
 ```
 
 Den Wert `Ziel-Repo` gibst du bei **jedem** `gh`-Aufruf mit `--repo` an. In
@@ -79,14 +80,21 @@ einem Fork zielt `gh` sonst auf das Original.
    geschrieben (siehe Schritt 1), bearbeite diesen Kommentar, statt einen
    zweiten anzulegen.
 
-6. **Zusammenfassung.** Fuenf bis zehn Zeilen: was geplant ist und was als
-   naechstes zu entscheiden waere. Schliesse mit dem Hinweis, dass die
-   Umsetzung ueber `/sb-implement-item <nummer>` laeuft - und dass nach Antworten
-   auf die offenen Punkte `/sb-replan-item <nummer>` den Plan nachzieht.
+6. **Board.** Setze den Status des Issues nach
+   `/opt/agent-commands/_board.md` auf den Zielwert aus Schritt 0, also
+   `V=${GITHUB_STATUS_PLANNED:-Ready}`. Ohne Board-Konfiguration oder bei
+   einem Board-Fehler kein Abbruch, nur ein Vermerk in der Zusammenfassung.
+
+7. **Zusammenfassung.** Fuenf bis zehn Zeilen: was geplant ist, der
+   Board-Status und was als naechstes zu entscheiden waere. Schliesse mit dem
+   Hinweis, dass die Umsetzung ueber `/sb-implement-item <nummer>` laeuft - und
+   dass nach Antworten auf die offenen Punkte `/sb-replan-item <nummer>` den
+   Plan nachzieht.
 
 ## Regeln
 
 - Keine Codeaenderungen, keine Commits, keine Branches, keine Pull Requests.
+  Auf GitHub schreibst du nur den Plan-Kommentar und den Board-Status.
 - Was du nicht sicher weisst, gehoert unter *Offene Punkte* - nicht in die
   Schritte.
 - Schreibe den Plan so, dass ihn jemand ohne diesen Chatverlauf abarbeiten kann.
