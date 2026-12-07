@@ -146,10 +146,21 @@ Owner und Nummer stehen in der Board-URL:
 `github.com/orgs/<owner>/projects/<nummer>`. Die Statuswerte müssen genau so
 heißen wie die Spalten auf dem Board.
 
-Derzeit setzen `/sb-merge-item` (`GITHUB_STATUS_DONE`) und `/sb-drop-item`
-(`GITHUB_STATUS_WONT_DO`) einen Board-Status. Die uebrigen Statuswerte stehen
-fuer die anderen Befehle bereit. Bleiben Owner
-oder Nummer leer, wird der Board-Schritt uebersprungen.
+Diese Befehle setzen einen Board-Status, jeweils fuer das Issue:
+
+| Befehl | Status | wann |
+|---|---|---|
+| `/sb-plan-item` | `GITHUB_STATUS_PLANNED` | nach dem Plan-Kommentar |
+| `/sb-implement-item` | `GITHUB_STATUS_IN_PROGRESS` | nach dem Anlegen des Branches |
+| `/sb-implement-item` | `GITHUB_STATUS_IN_REVIEW` | nach dem Pull Request |
+| `/sb-merge-item` | `GITHUB_STATUS_DONE` | nach dem Merge |
+| `/sb-drop-item` | `GITHUB_STATUS_WONT_DO` | nach dem Schliessen, auch fuer PRs auf dem Board |
+
+Liegt das Issue noch nicht auf dem Board, legt der Befehl es dort an.
+`/sb-create-item` setzt keinen Status; neue Issues landen ueber den
+Board-Workflow *Auto-add*, falls eingeschaltet, sonst spaetestens beim Planen
+auf dem Board. Bleiben Owner oder Nummer leer, wird der Board-Schritt
+uebersprungen; ein Board-Fehler bricht keinen Befehl ab.
 
 **Option "Won't do" anlegen.** Die Standard-Vorlagen von GitHub-Boards kennen
 diese Spalte nicht, und die Befehle legen sie nicht selbst an. Einmalig von
@@ -294,9 +305,9 @@ wieder - kein Befehl braucht den Chatverlauf eines anderen. Die Uebergaben:
 | Befehl | liest | schreibt | Marker |
 |---|---|---|---|
 | `/sb-create-item "Idee"` | Vorlagen, Labels, vorhandene Issues | neues Issue mit *Akzeptanzkriterien* | - |
-| `/sb-plan-item 42` | Issue, Code | Plan-Kommentar, *Definition of Done* aus den Akzeptanzkriterien | `## Umsetzungsplan` |
+| `/sb-plan-item 42` | Issue, Code | Plan-Kommentar, *Definition of Done* aus den Akzeptanzkriterien, Board-Status *Ready* | `## Umsetzungsplan` |
 | `/sb-replan-item 42` | alles nach dem Stand des Plans | denselben Plan-Kommentar (neue Version) + kurzen Hinweis | `## Umsetzungsplan`, `### Umsetzungsplan aktualisiert` |
-| `/sb-implement-item 42` | Plan | Branch `feature/42-<slug>`, Commits `Refs #42`, PR `Closes #42` | - |
+| `/sb-implement-item 42` | Plan | Branch `feature/42-<slug>`, Commits `Refs #42`, PR `Closes #42`, Board-Status *In Progress*, dann *In Review* | - |
 | `/sb-review-pr 57` | PR, Issue, Plan, CI, Antworten in Threads | Review mit Inline-Kommentaren und Empfehlung; abgelehnte Antworten | `## Review`, `**Bleibt offen**` |
 | `/sb-address-review 57` | letztes Review, offene Threads, rote Checks | Fix-Commits, Antworten in den Threads | `**Umgesetzt**`, `**Widersprochen**`, `**Zurueckgestellt**` |
 | `/sb-merge-item 42` | Issue, PR, letztes Review, CI, offene Threads | Squash-Merge, geschlossenes Issue, Board-Status *Done* | - |
@@ -322,7 +333,8 @@ Issue-Vorlagen im Repository, werden sie verwendet.
 
 **2. Planen.** `/sb-plan-item 42` liest Issue und Code und schreibt einen
 Kommentar, dessen erste Zeile `## Umsetzungsplan` lautet. Code aendert er
-nicht. Die *Definition of Done* uebernimmt die Akzeptanzkriterien.
+nicht. Die *Definition of Done* uebernimmt die Akzeptanzkriterien. Das Board
+geht auf *Ready*, falls konfiguriert.
 
 **3. Nachplanen.** Kommen danach Antworten auf offene Punkte, neue Wuensche oder
 eine geaenderte Beschreibung dazu, zieht `/sb-replan-item 42` den Plan nach: Er
@@ -333,8 +345,9 @@ einen Branch oder PR, bleiben erledigte Schritte stehen und Neues kommt dazu.
 
 **4. Umsetzen.** `/sb-implement-item 42` prueft zuerst, ob der Plan noch aktuell
 ist, und verweist sonst auf `/sb-replan-item`. Dann legt er `feature/42-<slug>`
-an, arbeitet die Schritte ab, laesst Tests und Linter laufen, committet mit
-`Refs #42` und oeffnet einen Pull Request mit `Closes #42`.
+an und setzt das Board auf *In Progress*, arbeitet die Schritte ab, laesst
+Tests und Linter laufen, committet mit `Refs #42` und oeffnet einen Pull
+Request mit `Closes #42`. Danach geht das Board auf *In Review*.
 
 **5. Pruefen.** `/sb-review-pr 57` prueft den PR in einem eigenen Worktree unter
 `/tmp` - der eigene Arbeitsstand bleibt unberuehrt - gegen Akzeptanzkriterien
@@ -406,10 +419,9 @@ ein; `/sb-item-status` weist darauf hin.
 Die Board-Variablen (`GITHUB_PROJECT_OWNER`, `GITHUB_PROJECT_NUMBER`,
 `GITHUB_STATUS_*`) stehen in der `.env` und werden in den Container gereicht.
 Wie ein Befehl den Status setzt, steht an einer Stelle:
-`config/commands/_board.md`. Bisher nutzen das `/sb-merge-item` und
-`/sb-drop-item`; ohne
-Board-Variablen wird der Schritt uebersprungen. Die uebrigen Befehle arbeiten
-weiterhin nur mit Issues.
+`config/commands/_board.md`. Welche Befehle es nutzen, steht unter
+[Project-Board](#project-board-optional); ohne Board-Variablen wird der
+Schritt uebersprungen.
 
 ## Taeglicher Gebrauch
 
