@@ -1,5 +1,5 @@
 ---
-description: Den geplanten Stand eines GitHub-Issues umsetzen, testen und als Pull Request einreichen
+description: Den geplanten Stand eines GitHub-Issues umsetzen, testen, als Pull Request einreichen und den Board-Status mitfuehren
 ---
 
 Du setzt ein geplantes GitHub-Issue um und reichst das Ergebnis als Pull Request
@@ -22,6 +22,7 @@ echo "Ziel-Repo:   ${R:-nicht ermittelbar (kein Git-Repository oder kein origin)
 [ -n "$R" ] && gh repo view "$R" --json isFork,parent \
   -q 'if .isFork then "Fork:        ja, von \(.parent.owner.login)/\(.parent.name)" else "Fork:        nein" end'
 echo "Ziel-Branch: ${GIT_DEFAULT_BRANCH:-main}"
+echo "Board:       ${GITHUB_PROJECT_OWNER:-(kein Owner)} / ${GITHUB_PROJECT_NUMBER:-(keine Nummer)}, Feld ${GITHUB_PROJECT_STATUS_FIELD:-Status} -> ${GITHUB_STATUS_IN_PROGRESS:-In Progress}, nach dem PR ${GITHUB_STATUS_IN_REVIEW:-In Review}"
 git status -sb | head -20
 ```
 
@@ -55,6 +56,12 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
 2. **Arbeitsstand pruefen.** Sind uncommittete Aenderungen vorhanden, frage, wie
    damit verfahren werden soll. Hole dann den Ziel-Branch auf den neuesten Stand
    und lege davon `feature/<nummer>-<slug>` an.
+
+   Setze danach den Status des **Issues** nach
+   `/opt/agent-commands/_board.md` auf
+   `V=${GITHUB_STATUS_IN_PROGRESS:-"In Progress"}`. Ohne Board-Konfiguration
+   oder bei einem Board-Fehler kein Abbruch, nur ein Vermerk in der
+   Zusammenfassung.
 
 3. **Schrittweise umsetzen.** Arbeite die Schritte des Plans der Reihe nach ab
    und halte dich an die vorhandenen Muster im Projekt. Weicht die Umsetzung vom
@@ -103,9 +110,13 @@ gegen das Original gehen soll; voreingestellt ist der Fork.
    Den Plan nicht nacherzaehlen - was dort steht, ist per `#<nummer>`
    verlinkt.
 
-7. **Zusammenfassung.** Nenne PR-URL, Branch, geaenderte Dateien, Testergebnis
-   und alles, was offen bleibt. Schliesse mit dem Hinweis, dass die Pruefung
-   vor dem Merge ueber `/sb-review-pr <PR-Nummer>` laeuft.
+   Ist der PR angelegt, setze den Status des **Issues** wie in Schritt 2 auf
+   `V=${GITHUB_STATUS_IN_REVIEW:-"In Review"}`. Den PR selbst legst du nicht
+   aufs Board.
+
+7. **Zusammenfassung.** Nenne PR-URL, Branch, geaenderte Dateien, Testergebnis,
+   Board-Status und alles, was offen bleibt. Schliesse mit dem Hinweis, dass
+   die Pruefung vor dem Merge ueber `/sb-review-pr <PR-Nummer>` laeuft.
 
 ## Regeln
 
