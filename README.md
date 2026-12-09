@@ -146,7 +146,8 @@ Owner und Nummer stehen in der Board-URL:
 `github.com/orgs/<owner>/projects/<nummer>`. Die Statuswerte müssen genau so
 heißen wie die Spalten auf dem Board.
 
-Diese Befehle setzen einen Board-Status, jeweils fuer das Issue:
+Diese Befehle setzen einen Board-Status fuer das Issue; `/sb-drop-item` auch
+fuer PRs, die schon auf dem Board liegen:
 
 | Befehl | Status | wann |
 |---|---|---|
@@ -154,7 +155,7 @@ Diese Befehle setzen einen Board-Status, jeweils fuer das Issue:
 | `/sb-implement-item` | `GITHUB_STATUS_IN_PROGRESS` | nach dem Anlegen des Branches |
 | `/sb-implement-item` | `GITHUB_STATUS_IN_REVIEW` | nach dem Pull Request |
 | `/sb-merge-item` | `GITHUB_STATUS_DONE` | nach dem Merge |
-| `/sb-drop-item` | `GITHUB_STATUS_WONT_DO` | nach dem Schliessen, auch fuer PRs auf dem Board |
+| `/sb-drop-item` | `GITHUB_STATUS_WONT_DO` | nach dem Schliessen |
 
 Liegt das Issue noch nicht auf dem Board, legt der Befehl es dort an.
 `/sb-create-item` setzt keinen Status; neue Issues landen ueber den
