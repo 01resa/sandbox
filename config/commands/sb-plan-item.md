@@ -85,6 +85,17 @@ einem Fork zielt `gh` sonst auf das Original.
    `V=${GITHUB_STATUS_PLANNED:-Ready}`. Ohne Board-Konfiguration oder bei
    einem Board-Fehler kein Abbruch, nur ein Vermerk in der Zusammenfassung.
 
+   Hat das Issue schon einen offenen Pull Request, laesst du den Status
+   unveraendert - sonst faellt ein neu geschriebener Plan (Schritt 1) von
+   *In Review* auf *Ready* zurueck. Vermerke das in der Zusammenfassung.
+   Offene PRs - per `Closes #<nr>` oder Branch `feature/<nr>-*` - findest
+   du so:
+
+   ```sh
+   gh pr list --repo <Ziel-Repo> --state open --json number,headRefName,closingIssuesReferences \
+     --jq '.[] | select(([.closingIssuesReferences[].number] | index(<nr>)) or (.headRefName | startswith("feature/<nr>-"))) | .number'
+   ```
+
 7. **Zusammenfassung.** Fuenf bis zehn Zeilen: was geplant ist, der
    Board-Status und was als naechstes zu entscheiden waere. Schliesse mit dem
    Hinweis, dass die Umsetzung ueber `/sb-implement-item <nummer>` laeuft - und
